@@ -1,0 +1,113 @@
+{
+ "report_version": "v1.0",
+ "rules_version": "门禁规则.md v1.0 (2026-12-22)",
+ "date": "2026-12-22",
+ "name": "001_Tina_Aumont",
+ "verdict": "BLOCK",
+ "verdict_line": "❌ BLOCK（别发）",
+ "verdict_reason": "G3 DOVER fused 0.4487 < 0.55（BLOCK）；G1 6.4/10 WARN；G2 无 P0 但有 4 条 P1 WARN。G3 属 v1.0 初版阈值、校准样本 1/5。",
+ "inputs": {
+  "video": "D:\\BaiduSyncdisk\\@Alan\\out\\@抖音上传\\001_Tina_Aumont\\Tina_Aumont_16x9_v9.mp4",
+  "video_meta": {"width": 1920, "height": 1080, "aspect": "16:9", "fps": 25.0, "duration_sec": 209.04, "vcodec": "h264", "vbitrate_bps": 4000035, "acodec": "aac", "size_bytes": 109681278},
+  "cover": "D:\\BaiduSyncdisk\\@Alan\\out\\@抖音上传\\001_Tina_Aumont\\Tina_Aumont_封面_3x4_抖音.jpg",
+  "cover_meta": {"width": 1536, "height": 2048, "aspect": "3:4"},
+  "title": "5岁没了妈，17岁就嫁导演！60岁死在异乡 #艾伦和艾薇 #铅黄年代十大女星 #蒂娜奥蒙特 #意大利电影 #老电影解说",
+  "platform": "抖音（按目录 @抖音上传 + 001_dy_title.txt 判定）"
+ },
+ "gates": {
+  "G1": {
+   "tool": "hook-analyzer（降级：prep_media.py + build_breakdown.py + analyze_hook_segments.py + 宿主模型 5 维打分）",
+   "score": 6.4,
+   "score_scale": "0-10",
+   "verdict": "WARN",
+   "hook_type": {"primary": "悬念型", "secondary": "情感型"},
+   "opening_line": "55年，一块墓碑，母女俩又躺到了一起",
+   "dims": {
+    "visual_impact": {"weight": 0.30, "score": 5.0, "weighted": 1.5, "reason": "第0帧为70年代老片双人对白中景（暖暗、柔焦、人物小），无大字/标题/结果画面；16:9横屏在抖音信息流只占中间一条；1.0-1.64s门缝男脸特写最有张力但仅0.76s"},
+    "language_hook": {"weight": 0.25, "score": 7.5, "weighted": 1.875, "reason": "数字+死亡意象+悬念（谁？为什么“又”？）；扣分：3秒内没说“这是谁”，上方英文机翻字幕语法破碎抢注意力"},
+    "emotion": {"weight": 0.15, "score": 6.5, "weighted": 0.975, "reason": "窥视/对峙/墓地三重用意成立，但老片柔焦灰暗，情绪强度中等"},
+    "info_density": {"weight": 0.15, "score": 6.0, "weighted": 0.9, "reason": "3秒只抛一个悬念点，无名字/年代/系列（十大女星）；右上角小字手机上不可见"},
+    "pacing": {"weight": 0.15, "score": 7.5, "weighted": 1.125, "reason": "3镜3秒，切点与字幕三句逐句对齐，无废镜头无静止"}
+   },
+   "max_loss_dim": "视觉冲击力（加权失分 1.50）",
+   "weighted_losses": {"visual_impact": 1.5, "language_hook": 0.625, "info_density": 0.6, "emotion": 0.525, "pacing": 0.375},
+   "per_second": [
+    {"sec": "0-1", "issue": "老片双人近景对白，无大字无标题，0.25s才出小白字幕「五十五年」；第一帧无抓手"},
+    {"sec": "1-2", "issue": "0.88s切门缝男子半脸特写（暗），字幕「一块墓碑」，口播「墓碑，母女俩」——画面偷看 vs 口播墓碑，图文错位；镜头仅0.76s"},
+    {"sec": "2-3", "issue": "1.64s切门口粉裙女子与白衣女子低语，字幕「母女俩又躺到了一起」；仍无名字/系列标识，无墓碑画面承接；2.94s才说「这个人叫蒂娜奥蒙特」"}
+   ],
+   "fixes": [
+    "0.00-0.88s 首帧叠大字：主标「蒂娜·奥蒙特」+ 悬念句「55年 · 一块墓碑 · 母女同葬」+ 左上角「铅黄年代十大女星 01」；口播0.2s内起",
+    "0.88-1.64s 门缝镜头换墓碑/墓园实景或前影片尾165-167s“和母亲躺在一块”画面，对上「一块墓碑」；要留就压到0.4s内",
+    "2.0s前说完「这个人叫蒂娜奥蒙特」或做成第二屏大字；删掉英文机翻副字幕"
+   ],
+   "artifacts": {"breakdown": "tmp\\001_Tina_Aumont\\breakdown.json", "hook_segments": "tmp\\001_Tina_Aumont\\hook_segments.json", "annotations": "tmp\\001_Tina_Aumont\\annotations.json", "cuts_0_3s": [0.88, 1.64], "segment_count": 3, "frames_in_breakdown": 9}
+  },
+  "G2": {
+   "tool": "social-account-doctor 框架 + scoring-vocab + 宿主模型看片（外部视觉脚本按规则不跑）",
+   "verdict": "WARN",
+   "scores_1to5": {"D1_cover": 3.0, "D2_title": 4.5, "D3_opening": 3.5, "D4_structure": 4.5, "D5_cta": 4.0, "D6_consistency": 3.5},
+   "p0": [],
+   "p1": [
+    "画幅不适配抖音：成片16:9横屏(1920×1080)，片中大量4:3片段居中+两侧模糊填充，手机端画面字幕过小",
+    "封面无钩子、大字面积约12%(<1/4)：只有名字「蒂娜·奥蒙特」，没用标题的数字命运钩子；封面人像现代棚拍感，与片中70年代形象脱节",
+    "前3秒无人物名/系列名，首帧无大字且首帧≠封面（名字2.94s才出现）",
+    "英文机翻副字幕语法破碎（如 \"Fifty-five years apart one grave mother and daughter together\"），国内平台应纯中文"
+   ],
+   "p2": [
+    "右上角常驻小字「TINA AUMONT 1946 - 2006」手机端看不清，建议删或只做片头花字",
+    "敏感镜头复核：约112-129s及97-104s有裸露/暧昧画面，抖音审核风险（仅基于抽帧提示，未逐帧审）",
+    "时长3:29偏长，1966-1977片单段可压缩15-20秒"
+   ],
+   "title_candidates": [
+    {"text": "55年，一块墓碑，母女俩又躺到了一起｜她5岁没了妈，17岁嫁给父亲的导演朋友", "formula": "5 答案前置 + 1 数字", "why": "视频第0秒原句当标题，标题=首句零落差"},
+    {"text": "5岁没了妈，17岁嫁导演，60岁与母亲合葬：她拍了60多部电影，大家只记得她是谁的女儿", "formula": "10 对比反差 + 1 数字", "why": "把片尾题眼提前，60部/60岁对称"},
+    {"text": "好莱坞星二代：妈妈死在浴缸，17岁嫁给38岁导演，60岁客死他乡，最后和母亲躺进同一块墓碑", "formula": "3 极端体验 + 1 数字", "why": "强化浴缸/38岁/同一块墓碑记忆点，吃“星二代/好莱坞”搜索词"}
+   ],
+   "cover_fix": {
+    "keep": "3:4 1536×2048、顶部红色毛笔大字「蒂娜·奥蒙特」、深棕木门侧光、白衣女子居中偏右",
+    "change": "名字缩到70%宽上移占顶部1/6；其下压两行副标「5岁没了妈 · 17岁嫁给导演」「60岁与母亲同葬」（白/黄字黑描边，字号≥封面高1/8）；右上角加系列角标「铅黄年代十大女星 01」；有高清剧照就换剧照，否则现人像调成70年代胶片暖调+颗粒"
+   },
+   "paste_opening_line": "55年，一块墓碑，母女俩又躺到了一起。这个叫蒂娜·奥蒙特的女人，5岁没了妈，17岁嫁给了父亲的导演朋友，60岁死在异乡，最后还是回到了妈妈身边。",
+   "benchmark": "未做对标（未配置平台数据源）"
+  },
+  "G3": {
+   "tool": "DOVER 完整模型 DOVER.pth + dover.yml（CPU，seed=0）",
+   "fused": 0.4487,
+   "verdict": "BLOCK",
+   "thresholds": {"pass": 0.70, "warn": 0.55},
+   "technical_raw": -0.0666,
+   "aesthetic_raw": 0.0398,
+   "percentiles": {
+    "LSVQ_Test": {"technical": 79.1, "aesthetic": 34.8},
+    "LSVQ_1080P": {"technical": 66.8, "aesthetic": 11.2},
+    "YouTube_UGC": {"technical": 82.8, "aesthetic": 28.0},
+    "KoNViD-1k": {"technical": 86.2, "aesthetic": 42.5},
+    "LIVE_VQC": {"technical": 58.9, "aesthetic": 16.9}
+   },
+   "primary_dataset": "LSVQ_Test",
+   "weakest": "美学（LSVQ_Test 技术79.1 vs 美学34.8；LSVQ_1080P美学11.2）",
+   "mobile_quick_check": {"fused": 0.5997, "note": "仅快筛参考、不作判定；耗时123.6s受同机ffmpeg检测抢占CPU"},
+   "aux_checks": {"blackdetect_d0.2": "none", "freezedetect_ge3s": "none"},
+   "elapsed_sec": 115.3,
+   "calibration_note": "v1.0初版阈值下第1条真实样本（1/5），阈值尚未校准；按现行规则如实记BLOCK",
+   "dover_json": "out\\20261222_001_Tina_Aumont\\dover.json"
+  }
+ },
+ "top3": [
+  {"rank": 1, "where": "整条视频画幅（导出 Tina_Aumont_16x9_v9.mp4）", "change": "出抖音竖屏 9:16 1080×1920（或至少3:4）：每段素材主体居中放大裁切满屏，去掉两侧模糊填充；中文字幕放底部安全区上方（距底20-25%）；海报/片名卡放大铺满"},
+  {"rank": 2, "where": "封面第1张 + 视频0.00-0.88s首帧", "change": "封面名字缩70%宽，加两行副标「5岁没了妈 · 17岁嫁给导演」「60岁与母亲同葬」+ 右上角「铅黄年代十大女星 01」，字号≥封面高1/8；首帧叠主标「蒂娜·奥蒙特」+「55年 · 一块墓碑 · 母女同葬」；封面人像换剧照或调成70年代胶片感"},
+  {"rank": 3, "where": "全片字幕与右上角 + 口播2.0s前", "change": "删掉英文机翻副字幕只留一行中文（放大一号加粗描边）；删右上角「TINA AUMONT 1946 - 2006」小字；「这个人叫蒂娜奥蒙特」提前到1.5-2.0s或做进大字"}
+ ],
+ "media_report": {
+  "front3s": {"fps": 4, "width": 360, "count": 12, "viewed": 12},
+  "full_frames": {"fps": 0.25, "width": 360, "count": 52, "viewed": 0, "note": "存 tmp 未逐张看"},
+  "sheets": {"fps": 1, "width": 320, "tile": "3x3", "count": 24, "tiles": 209, "viewed": 24},
+  "cover_viewed": 1,
+  "total_frames_viewed_positions": 222,
+  "transcript": {"engine": "faster-whisper large-v3-turbo local (CPU int8)", "language": "zh", "segments": 123, "words": 1036, "first_3s_text": "55年一块墓碑,母女俩又躺到了一起这个", "elapsed_sec": 281.4}
+ },
+ "source": "hook-analyzer (bytedance/agentkit-samples 15b9d8a) + social-account-doctor (fbe7c19) 框架 + DOVER (f1ddc96, DOVER.pth) + 本地 faster-whisper large-v3-turbo + 宿主模型逐帧打分",
+ "elapsed_sec": {"prep_media": 315.2, "dover_full": 115.3, "dover_mobile": 123.6, "total_wall_approx": 600},
+ "skipped": []
+}

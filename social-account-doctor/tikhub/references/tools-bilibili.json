@@ -1,0 +1,1230 @@
+[
+  {
+    "name": "bilibili_app_fetch_bangumi_tab",
+    "description": "获取番剧推荐/Get bangumi tab",
+    "method": "GET",
+    "path": "/api/v1/bilibili/app/fetch_bangumi_tab",
+    "inputSchema": {
+      "type": "object",
+      "properties": {}
+    },
+    "queryParameters": [],
+    "pathParameters": []
+  },
+  {
+    "name": "bilibili_app_fetch_cinema_tab",
+    "description": "获取影视推荐/Get cinema tab",
+    "method": "GET",
+    "path": "/api/v1/bilibili/app/fetch_cinema_tab",
+    "inputSchema": {
+      "type": "object",
+      "properties": {}
+    },
+    "queryParameters": [],
+    "pathParameters": []
+  },
+  {
+    "name": "bilibili_app_fetch_home_feed",
+    "description": "获取主页推荐视频流/Get home feed",
+    "method": "GET",
+    "path": "/api/v1/bilibili/app/fetch_home_feed",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "idx": {
+          "type": "integer",
+          "description": "页面索引/Page index",
+          "title": "Idx"
+        },
+        "flush": {
+          "type": "integer",
+          "description": "刷新标记/Flush flag (0=普通加载, 1=刷新)",
+          "default": 0,
+          "title": "Flush"
+        },
+        "pull": {
+          "type": "boolean",
+          "description": "是否下拉刷新/Pull to refresh",
+          "default": true,
+          "title": "Pull"
+        }
+      }
+    },
+    "queryParameters": [
+      "idx",
+      "flush",
+      "pull"
+    ],
+    "pathParameters": []
+  },
+  {
+    "name": "bilibili_app_fetch_one_video",
+    "description": "获取单个视频详情信息/Get single video data",
+    "method": "GET",
+    "path": "/api/v1/bilibili/app/fetch_one_video",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "av_id": {
+          "type": "string",
+          "description": "AV号/AV ID",
+          "title": "Av Id"
+        },
+        "bv_id": {
+          "type": "string",
+          "description": "BV号/BV ID",
+          "title": "Bv Id"
+        }
+      }
+    },
+    "queryParameters": [
+      "av_id",
+      "bv_id"
+    ],
+    "pathParameters": []
+  },
+  {
+    "name": "bilibili_app_fetch_popular_feed",
+    "description": "获取热门推荐/Get popular feed",
+    "method": "GET",
+    "path": "/api/v1/bilibili/app/fetch_popular_feed",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "idx": {
+          "type": "integer",
+          "description": "页面索引/Page index",
+          "default": 1,
+          "title": "Idx"
+        },
+        "last_param": {
+          "type": "string",
+          "description": "上一页最后一个视频ID/Last video ID",
+          "title": "Last Param"
+        }
+      }
+    },
+    "queryParameters": [
+      "idx",
+      "last_param"
+    ],
+    "pathParameters": []
+  },
+  {
+    "name": "bilibili_app_fetch_reply_detail",
+    "description": "获取二级评论回复/Get reply detail",
+    "method": "GET",
+    "path": "/api/v1/bilibili/app/fetch_reply_detail",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "root": {
+          "type": "string",
+          "description": "一级评论ID/Root comment ID",
+          "title": "Root"
+        },
+        "av_id": {
+          "type": "string",
+          "description": "AV号/AV ID",
+          "title": "Av Id"
+        },
+        "bv_id": {
+          "type": "string",
+          "description": "BV号/BV ID",
+          "title": "Bv Id"
+        },
+        "next_offset": {
+          "type": "integer",
+          "description": "下一页游标/Next page cursor",
+          "default": 0,
+          "title": "Next Offset"
+        },
+        "ps": {
+          "type": "integer",
+          "description": "每页数量/Page size",
+          "default": 20,
+          "title": "Ps"
+        }
+      },
+      "required": [
+        "root"
+      ]
+    },
+    "queryParameters": [
+      "root",
+      "av_id",
+      "bv_id",
+      "next_offset",
+      "ps"
+    ],
+    "pathParameters": []
+  },
+  {
+    "name": "bilibili_app_fetch_search_all",
+    "description": "综合搜索/search all",
+    "method": "GET",
+    "path": "/api/v1/bilibili/app/fetch_search_all",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "keyword": {
+          "type": "string",
+          "description": "搜索关键词/Search keyword",
+          "title": "Keyword"
+        },
+        "cursor": {
+          "type": "string",
+          "description": "翻页游标，首页留空；翻页时传回上一页响应的 data.pagination.next/Pagination cursor, leave empty for the first page; for the next page pass back data.pagination.next from the previous response",
+          "default": "",
+          "title": "Cursor"
+        },
+        "page_size": {
+          "type": "integer",
+          "description": "每页数量/Page size",
+          "default": 20,
+          "title": "Page Size"
+        },
+        "order": {
+          "type": "integer",
+          "description": "排序方式/Sort order (0=综合排序)",
+          "default": 0,
+          "title": "Order"
+        }
+      },
+      "required": [
+        "keyword"
+      ]
+    },
+    "queryParameters": [
+      "keyword",
+      "cursor",
+      "page_size",
+      "order"
+    ],
+    "pathParameters": []
+  },
+  {
+    "name": "bilibili_app_fetch_search_by_type",
+    "description": "分类搜索/ search by type",
+    "method": "GET",
+    "path": "/api/v1/bilibili/app/fetch_search_by_type",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "keyword": {
+          "type": "string",
+          "description": "搜索关键词/Search keyword",
+          "title": "Keyword"
+        },
+        "search_type": {
+          "type": "string",
+          "description": "搜索类型/Search type (video/bangumi/pgc/live/article/user)",
+          "default": "video",
+          "title": "Search Type"
+        },
+        "cursor": {
+          "type": "string",
+          "description": "翻页游标，首页留空；翻页时传回上一页响应的 data.pagination.next/Pagination cursor, leave empty for the first page; for the next page pass back data.pagination.next from the previous response",
+          "default": "",
+          "title": "Cursor"
+        },
+        "page_size": {
+          "type": "integer",
+          "description": "每页数量/Page size",
+          "default": 20,
+          "title": "Page Size"
+        },
+        "order": {
+          "type": "integer",
+          "description": "排序方式/Sort order (0=综合, 1=最新, 2=播放量, 3=弹幕数)",
+          "default": 0,
+          "title": "Order"
+        }
+      },
+      "required": [
+        "keyword"
+      ]
+    },
+    "queryParameters": [
+      "keyword",
+      "search_type",
+      "cursor",
+      "page_size",
+      "order"
+    ],
+    "pathParameters": []
+  },
+  {
+    "name": "bilibili_app_fetch_user_info",
+    "description": "获取用户信息/Get user info",
+    "method": "GET",
+    "path": "/api/v1/bilibili/app/fetch_user_info",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "user_id": {
+          "type": "string",
+          "description": "用户ID/User ID",
+          "title": "User Id"
+        }
+      },
+      "required": [
+        "user_id"
+      ]
+    },
+    "queryParameters": [
+      "user_id"
+    ],
+    "pathParameters": []
+  },
+  {
+    "name": "bilibili_app_fetch_user_videos",
+    "description": "获取用户投稿视频/Get user videos",
+    "method": "GET",
+    "path": "/api/v1/bilibili/app/fetch_user_videos",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "user_id": {
+          "type": "string",
+          "description": "用户ID/User ID",
+          "title": "User Id"
+        },
+        "post_filter": {
+          "type": "string",
+          "description": "过滤类型/Filter type (archive/season/contribute)",
+          "default": "archive",
+          "title": "Post Filter"
+        },
+        "page": {
+          "type": "integer",
+          "description": "页码/Page number",
+          "default": 1,
+          "title": "Page"
+        },
+        "ps": {
+          "type": "integer",
+          "description": "每页数量/Page size",
+          "default": 20,
+          "title": "Ps"
+        }
+      },
+      "required": [
+        "user_id"
+      ]
+    },
+    "queryParameters": [
+      "user_id",
+      "post_filter",
+      "page",
+      "ps"
+    ],
+    "pathParameters": []
+  },
+  {
+    "name": "bilibili_app_fetch_video_comments",
+    "description": "获取视频评论列表/Get video comments",
+    "method": "GET",
+    "path": "/api/v1/bilibili/app/fetch_video_comments",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "av_id": {
+          "type": "string",
+          "description": "AV号/AV ID",
+          "title": "Av Id"
+        },
+        "bv_id": {
+          "type": "string",
+          "description": "BV号/BV ID",
+          "title": "Bv Id"
+        },
+        "mode": {
+          "type": "integer",
+          "description": "排序模式/Sort mode (3=热门/hot, 2=时间/time)",
+          "default": 3,
+          "title": "Mode"
+        },
+        "next_offset": {
+          "type": "integer",
+          "description": "分页游标/Pagination cursor",
+          "default": 1,
+          "title": "Next Offset"
+        }
+      }
+    },
+    "queryParameters": [
+      "av_id",
+      "bv_id",
+      "mode",
+      "next_offset"
+    ],
+    "pathParameters": []
+  },
+  {
+    "name": "bilibili_web_bv_to_aid",
+    "description": "通过bv号获得视频aid号/Generate aid by bvid",
+    "method": "GET",
+    "path": "/api/v1/bilibili/web/bv_to_aid",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "bv_id": {
+          "type": "string",
+          "description": "作品id/Video id",
+          "title": "Bv Id"
+        }
+      },
+      "required": [
+        "bv_id"
+      ]
+    },
+    "queryParameters": [
+      "bv_id"
+    ],
+    "pathParameters": []
+  },
+  {
+    "name": "bilibili_web_fetch_all_live_areas",
+    "description": "获取所有直播分区列表/Get a list of all live areas",
+    "method": "GET",
+    "path": "/api/v1/bilibili/web/fetch_all_live_areas",
+    "inputSchema": {
+      "type": "object",
+      "properties": {}
+    },
+    "queryParameters": [],
+    "pathParameters": []
+  },
+  {
+    "name": "bilibili_web_fetch_collect_folders",
+    "description": "获取用户所有收藏夹信息/Get user collection folders",
+    "method": "GET",
+    "path": "/api/v1/bilibili/web/fetch_collect_folders",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "用户UID",
+          "title": "Uid"
+        }
+      },
+      "required": [
+        "uid"
+      ]
+    },
+    "queryParameters": [
+      "uid"
+    ],
+    "pathParameters": []
+  },
+  {
+    "name": "bilibili_web_fetch_com_popular",
+    "description": "获取综合热门视频信息/Get comprehensive popular video information",
+    "method": "GET",
+    "path": "/api/v1/bilibili/web/fetch_com_popular",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "pn": {
+          "type": "integer",
+          "description": "页码/Page number",
+          "default": 1,
+          "title": "Pn"
+        }
+      }
+    },
+    "queryParameters": [
+      "pn"
+    ],
+    "pathParameters": []
+  },
+  {
+    "name": "bilibili_web_fetch_comment_reply",
+    "description": "获取视频下指定评论的回复/Get reply to the specified comment",
+    "method": "GET",
+    "path": "/api/v1/bilibili/web/fetch_comment_reply",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "bv_id": {
+          "type": "string",
+          "description": "作品id/Video id",
+          "title": "Bv Id"
+        },
+        "pn": {
+          "type": "integer",
+          "description": "页码/Page number",
+          "default": 1,
+          "title": "Pn"
+        },
+        "rpid": {
+          "type": "string",
+          "description": "回复id/Reply id",
+          "title": "Rpid"
+        }
+      },
+      "required": [
+        "bv_id",
+        "rpid"
+      ]
+    },
+    "queryParameters": [
+      "bv_id",
+      "pn",
+      "rpid"
+    ],
+    "pathParameters": []
+  },
+  {
+    "name": "bilibili_web_fetch_dynamic_detail",
+    "description": "获取动态详情/Get dynamic detail",
+    "method": "GET",
+    "path": "/api/v1/bilibili/web/fetch_dynamic_detail",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "dynamic_id": {
+          "type": "string",
+          "description": "动态id/Dynamic id",
+          "title": "Dynamic Id"
+        }
+      },
+      "required": [
+        "dynamic_id"
+      ]
+    },
+    "queryParameters": [
+      "dynamic_id"
+    ],
+    "pathParameters": []
+  },
+  {
+    "name": "bilibili_web_fetch_dynamic_detail_v2",
+    "description": "获取动态详情v2/Get dynamic detail v2",
+    "method": "GET",
+    "path": "/api/v1/bilibili/web/fetch_dynamic_detail_v2",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "dynamic_id": {
+          "type": "string",
+          "description": "动态id/Dynamic id",
+          "title": "Dynamic Id"
+        }
+      },
+      "required": [
+        "dynamic_id"
+      ]
+    },
+    "queryParameters": [
+      "dynamic_id"
+    ],
+    "pathParameters": []
+  },
+  {
+    "name": "bilibili_web_fetch_general_search",
+    "description": "获取综合搜索信息/Get general search data",
+    "method": "GET",
+    "path": "/api/v1/bilibili/web/fetch_general_search",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "keyword": {
+          "type": "string",
+          "description": "搜索关键词/Search keyword",
+          "title": "Keyword"
+        },
+        "order": {
+          "type": "string",
+          "description": "排序方式/Order method",
+          "title": "Order"
+        },
+        "page": {
+          "type": "integer",
+          "description": "页码/Page number",
+          "title": "Page"
+        },
+        "page_size": {
+          "type": "integer",
+          "description": "每页数量/Number per page",
+          "title": "Page Size"
+        },
+        "duration": {
+          "type": "integer",
+          "description": "时长筛选/Duration filter",
+          "default": 0,
+          "title": "Duration"
+        },
+        "pubtime_begin_s": {
+          "type": "integer",
+          "description": "开始日期/Start date (10-digit timestamp)",
+          "default": 0,
+          "title": "Pubtime Begin S"
+        },
+        "pubtime_end_s": {
+          "type": "integer",
+          "description": "结束日期/End date (10-digit timestamp)",
+          "default": 0,
+          "title": "Pubtime End S"
+        }
+      },
+      "required": [
+        "keyword",
+        "order",
+        "page",
+        "page_size"
+      ]
+    },
+    "queryParameters": [
+      "keyword",
+      "order",
+      "page",
+      "page_size",
+      "duration",
+      "pubtime_begin_s",
+      "pubtime_end_s"
+    ],
+    "pathParameters": []
+  },
+  {
+    "name": "bilibili_web_fetch_get_user_id",
+    "description": "提取用户ID/Extract user ID",
+    "method": "GET",
+    "path": "/api/v1/bilibili/web/fetch_get_user_id",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "share_link": {
+          "type": "string",
+          "description": "用户分享链接/User share link",
+          "title": "Share Link"
+        }
+      },
+      "required": [
+        "share_link"
+      ]
+    },
+    "queryParameters": [
+      "share_link"
+    ],
+    "pathParameters": []
+  },
+  {
+    "name": "bilibili_web_fetch_hot_search",
+    "description": "获取热门搜索信息/Get hot search data",
+    "method": "GET",
+    "path": "/api/v1/bilibili/web/fetch_hot_search",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "limit": {
+          "description": "返回数量/Return number",
+          "title": "Limit"
+        }
+      },
+      "required": [
+        "limit"
+      ]
+    },
+    "queryParameters": [
+      "limit"
+    ],
+    "pathParameters": []
+  },
+  {
+    "name": "bilibili_web_fetch_live_room_detail",
+    "description": "获取指定直播间信息/Get information of specified live room",
+    "method": "GET",
+    "path": "/api/v1/bilibili/web/fetch_live_room_detail",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "room_id": {
+          "type": "string",
+          "description": "直播间ID/Live room ID",
+          "title": "Room Id"
+        }
+      },
+      "required": [
+        "room_id"
+      ]
+    },
+    "queryParameters": [
+      "room_id"
+    ],
+    "pathParameters": []
+  },
+  {
+    "name": "bilibili_web_fetch_live_streamers",
+    "description": "获取指定分区正在直播的主播/Get live streamers of specified live area",
+    "method": "GET",
+    "path": "/api/v1/bilibili/web/fetch_live_streamers",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "area_id": {
+          "type": "string",
+          "description": "直播分区id/Live area ID",
+          "title": "Area Id"
+        },
+        "pn": {
+          "type": "integer",
+          "description": "页码/Page number",
+          "default": 1,
+          "title": "Pn"
+        }
+      },
+      "required": [
+        "area_id"
+      ]
+    },
+    "queryParameters": [
+      "area_id",
+      "pn"
+    ],
+    "pathParameters": []
+  },
+  {
+    "name": "bilibili_web_fetch_live_videos",
+    "description": "获取直播间视频流/Get live video data of specified room",
+    "method": "GET",
+    "path": "/api/v1/bilibili/web/fetch_live_videos",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "room_id": {
+          "type": "string",
+          "description": "直播间ID/Live room ID",
+          "title": "Room Id"
+        }
+      },
+      "required": [
+        "room_id"
+      ]
+    },
+    "queryParameters": [
+      "room_id"
+    ],
+    "pathParameters": []
+  },
+  {
+    "name": "bilibili_web_fetch_one_video",
+    "description": "获取单个视频详情信息/Get single video data",
+    "method": "GET",
+    "path": "/api/v1/bilibili/web/fetch_one_video",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "bv_id": {
+          "type": "string",
+          "description": "作品id/Video id",
+          "title": "Bv Id"
+        }
+      },
+      "required": [
+        "bv_id"
+      ]
+    },
+    "queryParameters": [
+      "bv_id"
+    ],
+    "pathParameters": []
+  },
+  {
+    "name": "bilibili_web_fetch_one_video_v2",
+    "description": "获取单个视频详情信息V2/Get single video data V2",
+    "method": "GET",
+    "path": "/api/v1/bilibili/web/fetch_one_video_v2",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "a_id": {
+          "type": "string",
+          "description": "作品id/Video id",
+          "title": "A Id"
+        },
+        "c_id": {
+          "type": "string",
+          "description": "作品cid/Video cid",
+          "title": "C Id"
+        }
+      },
+      "required": [
+        "a_id",
+        "c_id"
+      ]
+    },
+    "queryParameters": [
+      "a_id",
+      "c_id"
+    ],
+    "pathParameters": []
+  },
+  {
+    "name": "bilibili_web_fetch_one_video_v3",
+    "description": "获取单个视频详情信息V3/Get single video data V3",
+    "method": "GET",
+    "path": "/api/v1/bilibili/web/fetch_one_video_v3",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "url": {
+          "type": "string",
+          "description": "视频链接/Video URL",
+          "title": "Url"
+        }
+      },
+      "required": [
+        "url"
+      ]
+    },
+    "queryParameters": [
+      "url"
+    ],
+    "pathParameters": []
+  },
+  {
+    "name": "bilibili_web_fetch_user_collection_videos",
+    "description": "获取指定收藏夹内视频数据/Gets video data from a collection folder",
+    "method": "GET",
+    "path": "/api/v1/bilibili/web/fetch_user_collection_videos",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "folder_id": {
+          "type": "string",
+          "description": "收藏夹id/collection folder id",
+          "title": "Folder Id"
+        },
+        "pn": {
+          "type": "integer",
+          "description": "页码/Page number",
+          "default": 1,
+          "title": "Pn"
+        }
+      },
+      "required": [
+        "folder_id"
+      ]
+    },
+    "queryParameters": [
+      "folder_id",
+      "pn"
+    ],
+    "pathParameters": []
+  },
+  {
+    "name": "bilibili_web_fetch_user_dynamic",
+    "description": "获取指定用户动态/Get dynamic information of specified user",
+    "method": "GET",
+    "path": "/api/v1/bilibili/web/fetch_user_dynamic",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "用户UID",
+          "title": "Uid"
+        },
+        "offset": {
+          "type": "string",
+          "description": "开始索引/offset",
+          "default": "",
+          "title": "Offset"
+        }
+      },
+      "required": [
+        "uid"
+      ]
+    },
+    "queryParameters": [
+      "uid",
+      "offset"
+    ],
+    "pathParameters": []
+  },
+  {
+    "name": "bilibili_web_fetch_user_post_videos",
+    "description": "获取用户主页作品数据/Get user homepage video data",
+    "method": "GET",
+    "path": "/api/v1/bilibili/web/fetch_user_post_videos",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "用户UID",
+          "title": "Uid"
+        },
+        "pn": {
+          "type": "integer",
+          "maximum": 100,
+          "minimum": 1,
+          "description": "页码，最大100/Page number, max 100",
+          "default": 1,
+          "title": "Pn"
+        },
+        "ps": {
+          "type": "integer",
+          "maximum": 50,
+          "minimum": 1,
+          "description": "每页数量，最大50/Page size, max 50",
+          "default": 25,
+          "title": "Ps"
+        },
+        "order": {
+          "type": "string",
+          "description": "排序方式/Order method",
+          "default": "pubdate",
+          "title": "Order"
+        }
+      },
+      "required": [
+        "uid"
+      ]
+    },
+    "queryParameters": [
+      "uid",
+      "pn",
+      "ps",
+      "order"
+    ],
+    "pathParameters": []
+  },
+  {
+    "name": "bilibili_web_fetch_user_post_videos_v2",
+    "description": "获取用户主页作品数据V2/Get user homepage video data V2",
+    "method": "GET",
+    "path": "/api/v1/bilibili/web/fetch_user_post_videos_v2",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "用户UID",
+          "title": "Uid"
+        },
+        "pn": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "页码，无上限/Page number, no cap",
+          "default": 1,
+          "title": "Pn"
+        },
+        "ps": {
+          "type": "integer",
+          "maximum": 100,
+          "minimum": 1,
+          "description": "每页数量，最大100/Page size, max 100",
+          "default": 30,
+          "title": "Ps"
+        },
+        "keyword": {
+          "type": "string",
+          "description": "关键词，留空返回全部/Keyword, empty returns all",
+          "default": "",
+          "title": "Keyword"
+        }
+      },
+      "required": [
+        "uid"
+      ]
+    },
+    "queryParameters": [
+      "uid",
+      "pn",
+      "ps",
+      "keyword"
+    ],
+    "pathParameters": []
+  },
+  {
+    "name": "bilibili_web_fetch_user_profile",
+    "description": "获取指定用户的信息/Get information of specified user",
+    "method": "GET",
+    "path": "/api/v1/bilibili/web/fetch_user_profile",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "用户UID",
+          "title": "Uid"
+        }
+      },
+      "required": [
+        "uid"
+      ]
+    },
+    "queryParameters": [
+      "uid"
+    ],
+    "pathParameters": []
+  },
+  {
+    "name": "bilibili_web_fetch_user_relation_stat",
+    "description": "获取用户关系状态统计/Get user relation stat (following and followers)",
+    "method": "GET",
+    "path": "/api/v1/bilibili/web/fetch_user_relation_stat",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "用户UID/User UID",
+          "title": "Uid"
+        }
+      },
+      "required": [
+        "uid"
+      ]
+    },
+    "queryParameters": [
+      "uid"
+    ],
+    "pathParameters": []
+  },
+  {
+    "name": "bilibili_web_fetch_user_up_stat",
+    "description": "获取UP主状态统计/Get UP stat (total views and likes)",
+    "method": "GET",
+    "path": "/api/v1/bilibili/web/fetch_user_up_stat",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "用户UID/User UID",
+          "title": "Uid"
+        }
+      },
+      "required": [
+        "uid"
+      ]
+    },
+    "queryParameters": [
+      "uid"
+    ],
+    "pathParameters": []
+  },
+  {
+    "name": "bilibili_web_fetch_video_comments",
+    "description": "获取指定视频的评论/Get comments on the specified video",
+    "method": "GET",
+    "path": "/api/v1/bilibili/web/fetch_video_comments",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "bv_id": {
+          "type": "string",
+          "description": "作品id/Video id",
+          "title": "Bv Id"
+        },
+        "pn": {
+          "type": "integer",
+          "description": "页码/Page number",
+          "default": 1,
+          "title": "Pn"
+        }
+      },
+      "required": [
+        "bv_id"
+      ]
+    },
+    "queryParameters": [
+      "bv_id",
+      "pn"
+    ],
+    "pathParameters": []
+  },
+  {
+    "name": "bilibili_web_fetch_video_danmaku",
+    "description": "获取视频实时弹幕/Get Video Danmaku",
+    "method": "GET",
+    "path": "/api/v1/bilibili/web/fetch_video_danmaku",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "cid": {
+          "type": "string",
+          "description": "作品cid/Video cid",
+          "title": "Cid"
+        }
+      },
+      "required": [
+        "cid"
+      ]
+    },
+    "queryParameters": [
+      "cid"
+    ],
+    "pathParameters": []
+  },
+  {
+    "name": "bilibili_web_fetch_video_detail",
+    "description": "获取单个视频详情/Get single video detail",
+    "method": "GET",
+    "path": "/api/v1/bilibili/web/fetch_video_detail",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "aid": {
+          "type": "string",
+          "description": "作品id/Video id",
+          "title": "Aid"
+        }
+      },
+      "required": [
+        "aid"
+      ]
+    },
+    "queryParameters": [
+      "aid"
+    ],
+    "pathParameters": []
+  },
+  {
+    "name": "bilibili_web_fetch_video_parts",
+    "description": "通过bv号获得视频分p信息/Get Video Parts By bvid",
+    "method": "GET",
+    "path": "/api/v1/bilibili/web/fetch_video_parts",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "bv_id": {
+          "type": "string",
+          "description": "作品id/Video id",
+          "title": "Bv Id"
+        }
+      },
+      "required": [
+        "bv_id"
+      ]
+    },
+    "queryParameters": [
+      "bv_id"
+    ],
+    "pathParameters": []
+  },
+  {
+    "name": "bilibili_web_fetch_video_play_info",
+    "description": "获取单个视频播放信息/Get single video play info",
+    "method": "GET",
+    "path": "/api/v1/bilibili/web/fetch_video_play_info",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "url": {
+          "type": "string",
+          "description": "视频链接/Video URL",
+          "title": "Url"
+        }
+      },
+      "required": [
+        "url"
+      ]
+    },
+    "queryParameters": [
+      "url"
+    ],
+    "pathParameters": []
+  },
+  {
+    "name": "bilibili_web_fetch_video_playurl",
+    "description": "获取视频流地址/Get video playurl",
+    "method": "GET",
+    "path": "/api/v1/bilibili/web/fetch_video_playurl",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "bv_id": {
+          "type": "string",
+          "description": "作品id/Video id",
+          "title": "Bv Id"
+        },
+        "cid": {
+          "type": "string",
+          "description": "作品cid/Video cid",
+          "title": "Cid"
+        }
+      },
+      "required": [
+        "bv_id",
+        "cid"
+      ]
+    },
+    "queryParameters": [
+      "bv_id",
+      "cid"
+    ],
+    "pathParameters": []
+  },
+  {
+    "name": "bilibili_web_fetch_video_subtitle",
+    "description": "获取视频字幕信息/Get video subtitle info",
+    "method": "GET",
+    "path": "/api/v1/bilibili/web/fetch_video_subtitle",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "a_id": {
+          "type": "string",
+          "description": "作品id/Video id",
+          "title": "A Id"
+        },
+        "c_id": {
+          "type": "string",
+          "description": "作品cid/Video cid",
+          "title": "C Id"
+        }
+      },
+      "required": [
+        "a_id",
+        "c_id"
+      ]
+    },
+    "queryParameters": [
+      "a_id",
+      "c_id"
+    ],
+    "pathParameters": []
+  },
+  {
+    "name": "bilibili_web_fetch_vip_video_playurl",
+    "description": "获取大会员清晰度视频流地址/Get VIP video playurl",
+    "method": "POST",
+    "path": "/api/v1/bilibili/web/fetch_vip_video_playurl",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "bv_id": {
+          "type": "string",
+          "title": "Bv Id",
+          "description": "作品id/Video id",
+          "example": "BV1y7411Q7Eq"
+        },
+        "cid": {
+          "type": "string",
+          "title": "Cid",
+          "description": "作品cid/Video cid",
+          "example": "171776208"
+        },
+        "cookie": {
+          "type": "string",
+          "title": "Cookie",
+          "description": "大会员用户Cookie/VIP User Cookie",
+          "example": "your_vip_bilibili_cookie"
+        }
+      },
+      "required": [
+        "bv_id",
+        "cid",
+        "cookie"
+      ]
+    },
+    "queryParameters": [],
+    "pathParameters": []
+  }
+]
