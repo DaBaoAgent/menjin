@@ -1,11 +1,11 @@
 # 不入库：大文件 / 临时 / 待检素材 / 上游克隆自带的 git 元数据
-models/
-tmp/
-inbox/
-DOVER/pretrained_weights/
-DOVER/.git/
-hook-analyzer/.git/
-social-account-doctor/.git/
-social-account-doctor/.env
+/models/
+/tmp/
+/inbox/
+/DOVER/pretrained_weights/
+/DOVER/.git/
+/hook-analyzer/.git/
+/social-account-doctor/.git/
+/social-account-doctor/.env
 __pycache__/
 *.pyc
