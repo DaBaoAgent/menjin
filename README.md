@@ -20,7 +20,7 @@
 
 1. `git clone` 本仓库到 `D:\@kaifa\menjin`。
 2. 装依赖（按 `SETUP.md` / `SETUP_公司2.md`）：`torch`、`torchvision`、`timm`、`einops`、`decord`、`scikit-video`、`matplotlib`、`faster-whisper`，再 `pip install -e D:\@kaifa\menjin\DOVER --no-deps --no-build-isolation`。
-3. 权重（不入库）：`DOVER.pth`（239,729,097 bytes）、`DOVER-Mobile.pth`（42,794,791 bytes）放入 `DOVER\pretrained_weights\`；`convnext_tiny_1k_224_ema.pth`（114,414,741 bytes）放 `%USERPROFILE%\.cache\torch\hub\checkpoints\`。公司2 已本地就位（见 `SETUP_公司2.md`）；重装可从 TY 的 `D:\@kaifa\menjin\DOVER\pretrained_weights\` 同步。
+3. 权重（不入库）：`DOVER.pth`（239,729,097 bytes）、`DOVER-Mobile.pth`（42,794,791 bytes）放入 `DOVER\pretrained_weights\`，可从 Release v1.0（https://github.com/DaBaoAgent/menjin/releases/tag/v1.0）下载，或从 TY 的 `D:\@kaifa\menjin\DOVER\pretrained_weights\` 同步；`convnext_tiny_1k_224_ema.pth`（114,414,741 bytes）放 `%USERPROFILE%\.cache\torch\hub\checkpoints\`。公司2 已本地就位（见 `SETUP_公司2.md`）。
 4. ASR 模型：faster-whisper large-v3-turbo 放 `models\faster-whisper-large-v3-turbo\`（公司2 已从本机 `D:\@kaifa\tuangou\runtime\fw-models\large-v3-turbo-ct2` 复制同款；TY 在 `models\faster-whisper-large-v3-turbo\`）。
 5. `scripts\py.cmd` 自动选本机 Python（TY = `C:\Users\20200\...\Python312`，公司2 = `C:\Users\Administrator\...\Python311`）；特殊路径用环境变量 `MENJIN_PY` 覆盖。
 6. 自检：`scripts\py.cmd scripts\dover_score.py -v DOVER\demo\17734.mp4 --mobile` 应输出 fused ≈ 0.6042（公司2 实测 2.2 s）。
