@@ -99,6 +99,7 @@ def main():
     opt_path = Path(args.opt) if args.opt else DOVER_DIR / ("dover-mobile.yml" if args.mobile else "dover.yml")
     model_name = "DOVER-Mobile" if "mobile" in opt_path.name.lower() else "DOVER"
 
+    out_path = str(Path(args.out).resolve()) if args.out else None  # 先转绝对路径：下面会 chdir(DOVER_DIR)
     os.chdir(DOVER_DIR)  # 配置里的相对路径（权重、val-*.pkl）都以 DOVER 目录为基准
     np.random.seed(args.seed)
     torch.manual_seed(args.seed)
@@ -155,9 +156,9 @@ def main():
         "elapsed_sec": round(time.time() - t0, 1),
     }
     text = json.dumps(result, ensure_ascii=False)
-    if args.out:
-        Path(args.out).parent.mkdir(parents=True, exist_ok=True)
-        Path(args.out).write_text(text, encoding="utf-8")
+    if out_path:
+        Path(out_path).parent.mkdir(parents=True, exist_ok=True)
+        Path(out_path).write_text(text, encoding="utf-8")
     print(text)
 
 
