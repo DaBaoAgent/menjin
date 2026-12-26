@@ -1,0 +1,129 @@
+# menjin — 机器可读规则镜像（门禁规则.md v1.1 的镜像，唯一来源仍是 门禁规则.md）
+#
+# 改阈值/口径的流程：先改 门禁规则.md（版本号 +1、写日期与原因、追加变更记录），
+# 再同步本文件，最后跑 `python -m menjin rules --verify` 与 `python -m unittest`。
+# 脚本里不再写死任何阈值。
+
+version: "1.1"
+effective_date: "2026-12-26"
+doc: "门禁规则.md"
+
+# ---- G1 前 3 秒钩子（§1.2）----
+g1:
+  weights:
+    视觉冲击力: 0.30
+    语言钩子: 0.25
+    情绪唤起: 0.15
+    信息密度: 0.15
+    节奏掌控: 0.15
+  pass_min: 7.0
+  warn_min: 5.0
+  hook_types: [痛点型, 好奇型, 冲突型, 价值型, 情感型, 视觉冲击型, 悬念型]
+
+# ---- G2 封面 / 标题 / 素材体检（§2.3–2.4）----
+g2:
+  dims: [D1, D2, D3, D4, D5, D6]
+  core_dim_warn_max: 2
+
+# ---- G3 画质技术（§3.3 / §3.4）----
+g3:
+  dover:
+    pass_min: 0.70
+    warn_min: 0.55
+    main_dataset: LSVQ_Test
+    aux_datasets: [LSVQ_1080P, YouTube_UGC]
+    mobile_role: "DOVER-Mobile 只做快筛参考（只看 fused，分位表不适用）"
+  motion_graphics:
+    rule: "§3.4 排版动效（Auto-Video 风格）"
+    dataset: LSVQ_Test
+    min_technical_percentile: 80
+    max_decode_errors: 0
+    max_black_hits: 0
+    blackdetect: {d: 0.05, pic_th: 0.98}
+    lufs_min: -15.5
+    lufs_max: -13.0
+    max_true_peak_dbfs: -1.0
+    require_spec_ok: true
+
+# ---- 技术体检默认参数（§3.4 / 历史报告）----
+probe:
+  blackdetect: {d: 0.05, pic_th: 0.98}
+  freezedetect: {n: "-60dB", d: 2}
+
+video_spec:
+  codec: h264
+  pix_fmt: yuv420p
+  faststart: true
+  fps_allowed: [24, 25, 30, 50, 60]
+
+# ---- 平台口径（§5）----
+platforms:
+  douyin:
+    name: 抖音
+    aspect: "9:16"
+    width: 1080
+    height: 1920
+    cover_ratio: "9:16"
+    cover_size: [1080, 1920]
+    title_core_chars: 20
+    title_max_chars: 55
+    hashtags: [2, 4]
+  xiaohongshu:
+    name: 小红书
+    aspect: "3:4"
+    allowed_aspects: ["3:4", "9:16"]
+    cover_ratio: "3:4"
+    cover_size: [1080, 1440]
+    title_core_chars: 10
+    title_max_chars: 20
+    hashtags: [5, 5]
+  youtube:
+    name: YouTube
+    aspect: "9:16"
+    long_aspect: "16:9"
+    long_size: [1920, 1080]
+    cover_ratio: "16:9"
+    cover_size: [1280, 720]
+    max_shorts_sec: 180
+    title_core_chars: 40
+    title_max_chars: 100
+    hashtags: [0, 3]
+  tiktok:
+    name: TikTok
+    aspect: "9:16"
+    width: 1080
+    height: 1920
+    cover_ratio: "9:16"
+    cover_size: [1080, 1920]
+    title_core_chars: 40
+    title_max_chars: 100
+    hashtags: [3, 5]
+  x:
+    name: X
+    aspect: "9:16"
+    width: 1080
+    height: 1920
+    cover_ratio: "9:16"
+    cover_size: [1080, 1920]
+    title_core_chars: 40
+    title_max_chars: 280
+    hashtags: [0, 5]
+
+# ---- 封面技术检查阈值（非美学评分，美学分仍由宿主模型给）----
+cover:
+  min_contrast: 40        # 亮度 p95 − p5（0–255）
+  min_brightness: 25      # 平均亮度下限
+  max_brightness: 235     # 平均亮度上限
+  min_side: 720           # 封面的短边像素下限
+
+# ---- 红线词 / 提示词词典 ----
+lexicon:
+  block:
+    extreme_zh: ["全网第一", "全国第一", "第一品牌", "最好", "最强", "最优", "最佳", "最低价", "最高级", "国家级", "世界级", "顶级", "绝对", "100%", "百分百", "万能", "永久", "史上最", "唯一", "独家", "零风险"]
+    medical_zh: ["治愈", "根治", "包治", "药到病除", "无副作用", "保证有效", "疗效显著", "彻底治好", "恢复健康"]
+    medical_en: ["guaranteed cure", "miracle cure", "100% cure", "cure guaranteed"]
+    medical_es: ["cura definitiva", "cura garantizada", "sin efectos secundarios", "garantizado al 100", "100% seguro"]
+    offplatform_zh: ["加微信", "加我微信", "私信我", "扫码", "二维码", "微信号", "主页链接", "点击链接"]
+  warn:
+    filler_openers: ["大家好", "哈喽大家好", "今天给大家", "今天跟大家分享", "本期视频", "欢迎来到", "hey guys", "hi guys", "hello everyone", "what's up guys", "hola a todos", "buenas a todos", "hola chicos"]
+  cta_markers: ["?", "？", "关注", "点赞", "收藏", "评论", "私信", "链接", "扣1", "评论区", "留言", "follow", "comment", "subscribe", "link in bio", "save this", "sígueme", "comenta", "guarda", "escríbeme", "link en la bio"]

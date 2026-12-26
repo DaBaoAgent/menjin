@@ -1,0 +1,84 @@
+# menjin 项目档案：一个项目一段，`menjin run --project <id|别名>` 自动套用
+#
+# 字段说明：
+#   category     G3 口径：dover（默认，§3.3 fused 阈值）| motion_graphics（§3.4 排版动效硬指标）
+#   language     口播语言：en / zh / es / auto
+#   platforms    默认目标平台（可被 --platforms 覆盖），键名见 config/rules.yaml
+#   naming       报告目录命名模板：{date}=YYYYMMDD，{slug}=片名/集名
+#   spec         可选，收严 G3 规格检查（width/height/fps）；不写则按平台默认
+#   script       口播稿门禁（menjin script）的本项目硬口径，单位：词（英文/西语）或字（中文）
+#
+# 新增项目：复制一段改 id / aliases / category / platforms 即可，无需改任何代码。
+
+version: 1
+
+projects:
+  generic:
+    name: 通用（未登记项目）
+    aliases: [default, 通用]
+    category: dover
+    language: auto
+    platforms: [tiktok]
+    naming: "{date}_{slug}"
+
+  autoxu:
+    name: AutoXu / 艾伦系列（AlanXu）
+    aliases: [AutoXu, autoxu, alanxu, AlanXu, 艾伦]
+    category: dover
+    language: zh
+    platforms: [youtube, tiktok, x]
+    naming: "{date}_{slug}"
+    script:
+      words_per_sec: 4.0
+
+  luhong:
+    name: 陆鸿新 IP（luhong）
+    aliases: [luhong, 陆鸿]
+    category: dover
+    language: en
+    platforms: [tiktok, youtube, x]
+    naming: "{date}_luhong_{slug}"
+    spec:
+      width: 1080
+      height: 1920
+      fps: 24
+    script:
+      max_duration_sec: 30
+      first_sentence_max_words: 12
+      last_sentence_max_words: 10
+      sentence_max_words: 16
+      min_sentences: 4
+      max_sentences: 12
+      words_per_sec: 2.4
+
+  jiuyi:
+    name: 就医项目（jiuyi）
+    aliases: [jiuyi, 就医]
+    category: motion_graphics
+    language: es
+    platforms: [tiktok, youtube]
+    naming: "{date}_{slug}"
+    spec:
+      width: 1080
+      height: 1920
+      fps: 30
+
+  code-promo:
+    name: 代码宣传片（code-promo）
+    aliases: [code-promo, code_promo, codepromo, 代码宣传片]
+    category: motion_graphics
+    language: zh
+    platforms: [douyin, xiaohongshu]
+    naming: "{date}_{slug}"
+    script:
+      words_per_sec: 4.2
+
+  donghua:
+    name: donghua 动画
+    aliases: [donghua, 动画]
+    category: dover
+    language: zh
+    platforms: [douyin, tiktok]
+    naming: "{date}_{slug}"
+    script:
+      words_per_sec: 4.2

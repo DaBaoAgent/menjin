@@ -1,0 +1,37 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "menjin"
+version = "2.0.0"
+description = "视频 / 口播稿 / 封面 / 标题 发布前质检门禁：G1 前 3 秒钩子 · G2 体检 · G3 画质技术"
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+authors = [{ name = "DaBaoAgent" }]
+keywords = ["video", "quality-gate", "dover", "ffmpeg", "faster-whisper", "hook-analyzer"]
+classifiers = [
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.11",
+    "Operating System :: OS Independent",
+]
+dependencies = [
+    "PyYAML>=5.4",
+]
+
+[project.optional-dependencies]
+# 封面体检（Pillow/numpy）与探测解析
+media = ["numpy>=1.23", "Pillow>=9.0"]
+# G3 画质打分（DOVER，CPU 版 torch 即可）
+dover = ["torch", "torchvision", "timm", "einops", "decord", "scikit-video", "matplotlib"]
+# 本地语音转写（faster-whisper）
+asr = ["faster-whisper>=1.0"]
+
+[project.scripts]
+menjin = "menjin.cli:main"
+
+[tool.setuptools]
+packages = ["menjin"]
