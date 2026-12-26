@@ -1,10 +1,10 @@
-# menjin — 机器可读规则镜像（门禁规则.md v1.1 的镜像，唯一来源仍是 门禁规则.md）
+# menjin — 机器可读规则镜像（门禁规则.md v1.2 的镜像，唯一来源仍是 门禁规则.md）
 #
 # 改阈值/口径的流程：先改 门禁规则.md（版本号 +1、写日期与原因、追加变更记录），
 # 再同步本文件，最后跑 `python -m menjin rules --verify` 与 `python -m unittest`。
 # 脚本里不再写死任何阈值。
 
-version: "1.1"
+version: "1.2"
 effective_date: "2026-12-26"
 doc: "门禁规则.md"
 
@@ -126,4 +126,4 @@ lexicon:
     offplatform_zh: ["加微信", "加我微信", "私信我", "扫码", "二维码", "微信号", "主页链接", "点击链接"]
   warn:
     filler_openers: ["大家好", "哈喽大家好", "今天给大家", "今天跟大家分享", "本期视频", "欢迎来到", "hey guys", "hi guys", "hello everyone", "what's up guys", "hola a todos", "buenas a todos", "hola chicos"]
-  cta_markers: ["?", "？", "关注", "点赞", "收藏", "评论", "私信", "链接", "扣1", "评论区", "留言", "follow", "comment", "subscribe", "link in bio", "save this", "sígueme", "comenta", "guarda", "escríbeme", "link en la bio"]
+  cta_markers: ["?", "？", "关注", "点赞", "收藏", "评论", "私信", "链接", "扣1", "评论区", "留言", "follow", "comment", "subscribe", "link in bio", "save this", "sígueme", "comenta", "guarda", "escríbeme", "escríbenos", "enlace", "link en la bio"]
