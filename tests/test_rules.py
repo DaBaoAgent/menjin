@@ -11,7 +11,7 @@ class RulesTests(unittest.TestCase):
         cls.rules = R.load_rules()
 
     def test_version(self):
-        self.assertEqual(R.rules_version(self.rules), "1.1")
+        self.assertEqual(R.rules_version(self.rules), "1.2")
 
     def test_rules_yaml_matches_rule_doc(self):
         problems = R.verify_doc(self.rules)

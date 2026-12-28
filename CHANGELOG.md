@@ -30,6 +30,10 @@
 - `DOVER/**/.ipynb_checkpoints/`（13 个编辑器残留文件）。
 - `DOVER/dover_predictions/kinetics_400_1.csv`、`yfcc_100m_1.csv`（约 37 MB，运行时未引用，上游 README 仍保留外链）。
 
+## [1.2.0] — 2026-12-26（规则）
+
+- 词表补齐（阈值/判定口径不变）：口播稿 CTA 词典 `cta_markers` 补入西语 `enlace`、`escríbenos`（原缺西语「链接」直译，导致真实西语 CTA 句被判无 CTA，源自 `jiuyi es-02-v3` 送检），同步 `config/rules.yaml` 版本号 1.2。
+
 ## [1.1.0] — 2026-12-26（规则）
 
 - `门禁规则.md` 新增 §3.4「排版动效（Auto-Video 风格）」品类 G3 口径：LSVQ_Test 技术分位 ≥80、解码错误 0、blackdetect 0 命中、EBU R128 −15.5~−13.0 LUFS 且真峰 ≤−1.0 dBFS、画幅/帧率/编码符合平台口径；DOVER fused 仅作美学提示。
