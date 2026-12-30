@@ -82,3 +82,17 @@ projects:
     naming: "{date}_{slug}"
     script:
       words_per_sec: 4.2
+
+  dabb:
+    name: DabaoAi XHP（AI 口播视频）
+    aliases: [dabb, DabaoAi, xhp, XHP]
+    category: motion_graphics
+    language: zh
+    platforms: [douyin]
+    naming: "{date}_{slug}"
+    spec:
+      width: 1080
+      height: 1920
+      fps: 30
+    script:
+      words_per_sec: 5.6

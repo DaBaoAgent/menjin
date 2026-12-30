@@ -195,6 +195,7 @@ stdout 一行 JSON 摘要（实测 `jiuyi es-02-v2`，44.3 s 竖屏成片）：
 | `jiuyi` | 就医项目 | 就医 | `motion_graphics` | es | tiktok / youtube | `{date}_{slug}`，1080×1920@30 |
 | `code-promo` | 代码宣传片 | code_promo、codepromo、代码宣传片 | `motion_graphics` | zh | douyin / xiaohongshu | `{date}_{slug}` |
 | `donghua` | donghua 动画 | 动画 | `dover` | zh | douyin / tiktok | `{date}_{slug}` |
+| `dabb` | DabaoAi XHP（AI 口播视频） | dabb、DabaoAi、xhp、XHP | `motion_graphics` | zh | douyin | `{date}_{slug}`，1080×1920@30；口播 5.6 字/秒 |
 
 > 平台键名见 `config/rules.yaml` 的 `platforms`（`douyin` / `xiaohongshu` / `youtube` / `tiktok` / `x`）。新项目直接追加一段即可，不必改代码：
 
