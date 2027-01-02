@@ -103,11 +103,21 @@ def finalize_report(report: dict, rules: dict | None = None) -> dict:
         )
         if numeric_dims:
             total, detail = rules_mod.g1_total(rules, dims)
-            if total > 0:
+            if total is None:
+                # 五维不全：不出总分、也不沿用旧判定（残缺维度按残差求和会把「未测」误判成 BLOCK）
+                missing = rules_mod.g1_missing_dims(rules, dims)
+                g1.pop("total", None)
+                g1["missing_dims"] = missing
+                g1["verdict"] = "未测"
+            else:
                 g1["total"] = total
                 new_dims = {}
                 for name, d in detail.items():
-                    orig = dims.get(name)
+                    orig = None
+                    for raw_key, raw_val in dims.items():
+                        if rules_mod.canonical_g1_key(rules, str(raw_key)) == name:
+                            orig = raw_val
+                            break
                     merged = dict(orig) if isinstance(orig, dict) else {}
                     merged.update(d)
                     new_dims[name] = merged
@@ -117,18 +127,28 @@ def finalize_report(report: dict, rules: dict | None = None) -> dict:
                 if losses:
                     g1["max_loss_dim"] = max(losses, key=losses.get)
                     g1["max_loss"] = max(losses.values())
-        elif g1.get("total") is not None:
-            g1["verdict"] = rules_mod.g1_verdict(rules, g1["total"])
+        else:
+            # 只有总分、没有分维（旧版报告用 score）：认 total > score 两种写法
+            score = None
+            for key in ("total", "score"):
+                v = g1.get(key)
+                if isinstance(v, (int, float)) and not isinstance(v, bool):
+                    score = float(v)
+                    break
+            if score is not None:
+                g1["total"] = score
+                g1["verdict"] = rules_mod.g1_verdict(rules, score)
 
     # ---- G2 ----
     g2 = gates.get("G2")
     if isinstance(g2, dict):
-        if any(k in g2 for k in ("p0", "p1", "dims")):
-            p0 = g2.get("p0", 0)
-            p1 = g2.get("p1", 0)
-            g2["p0_count"] = len(p0) if isinstance(p0, (list, dict)) else int(p0 or 0)
-            g2["p1_count"] = len(p1) if isinstance(p1, (list, dict)) else int(p1 or 0)
+        if any(k in g2 for k in ("p0", "p1", "p0_count", "p1_count", "dims", "scores")):
+            p0, p1 = g2.get("p0"), g2.get("p1")
+            g2["p0_count"] = _count(p0) if p0 is not None else _count(g2.get("p0_count"))
+            g2["p1_count"] = _count(p1) if p1 is not None else _count(g2.get("p1_count"))
             dims = g2.get("dims") if isinstance(g2.get("dims"), dict) else None
+            if dims is None and isinstance(g2.get("scores"), dict):
+                dims = g2["scores"]
             g2["verdict"] = rules_mod.g2_verdict(rules, g2["p0_count"], g2["p1_count"], dims)
 
     # ---- G3 ----
@@ -137,8 +157,8 @@ def finalize_report(report: dict, rules: dict | None = None) -> dict:
         applied = str(g3.get("rule_applied", ""))
         if "§3.4" in applied or "motion" in applied.lower() or "排版动效" in applied:
             v = _motion_verdict_from_hard(rules, g3.get("hard_metrics") or {})
-            if v:
-                g3["verdict"] = v
+            # 硬指标缺测不得沿用旧判定（缺测 = 未测，交回宿主模型补齐）
+            g3["verdict"] = v or "未测"
         elif g3.get("fused") is not None:
             g3["verdict"] = rules_mod.g3_dover_verdict(rules, g3["fused"])
 
@@ -152,7 +172,50 @@ def finalize_report(report: dict, rules: dict | None = None) -> dict:
     rep.setdefault("rules_version", f"门禁规则.md v{rules_mod.rules_version(rules)}")
     if not rep.get("verdict_note") or rep.get("_auto_note"):
         rep["verdict_note"] = "｜".join(
-            f"{k} {rules_mod.normalize_verdict(v)}" for k, v in verdicts.items()
+            f"{k} {rules_mod.normalize_verdict(v)}{_gate_reason(k, gates.get(k), rules)}"
+            for k, v in verdicts.items()
         ) + f" → 总判定 {overall}"
         rep.pop("_auto_note", None)
     return rep
+
+
+def _count(value) -> int:
+    if value is None:
+        return 0
+    if isinstance(value, (list, tuple, set, dict)):
+        return len(value)
+    if isinstance(value, bool):
+        return int(value)
+    try:
+        return int(value)
+    except (TypeError, ValueError):
+        return 0
+
+
+def _gate_reason(gate: str, g, rules: dict) -> str:
+    """判定备注里跟在门禁后面的那句「为什么」，没有可说的就返回空串。"""
+    if not isinstance(g, dict):
+        return ""
+    if gate == "G1":
+        total = g.get("total")
+        if total is None:
+            missing = g.get("missing_dims")
+            return f"（缺维 {'、'.join(missing)}）" if missing else ""
+        return (f"（{total}/10，PASS ≥ {float(rules['g1']['pass_min']):.1f}，"
+                f"WARN ≥ {float(rules['g1']['warn_min']):.1f}）")
+    if gate == "G2":
+        p0, p1 = g.get("p0_count"), g.get("p1_count")
+        if p0 is None and p1 is None:
+            return ""
+        return f"（P0={_count(p0)}，P1={_count(p1)}）"
+    if gate == "G3":
+        hm = g.get("hard_metrics")
+        if isinstance(hm, dict) and hm:
+            checks = g.get("checks")
+            if isinstance(checks, list) and checks:
+                ok = sum(1 for c in checks if c.get("ok"))
+                return f"（§3.4 硬指标 {ok}/{len(checks)} 达标）"
+        if g.get("fused") is not None:
+            d = rules["g3"]["dover"]
+            return f"（fused {g['fused']}，PASS ≥ {float(d['pass_min']):.2f}，WARN ≥ {float(d['warn_min']):.2f}）"
+    return ""

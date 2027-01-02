@@ -5,4 +5,4 @@
 项目档案：仓库根目录 `projects.yaml`。
 """
 
-__version__ = "2.0.0"
+__version__ = "2.1.0"

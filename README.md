@@ -149,6 +149,15 @@ stdout 一行 JSON 摘要（实测 `jiuyi es-02-v2`，44.3 s 竖屏成片）：
 .\menjin.cmd report out\20261226_es-02-v2\gate_report.json --md tmp\preview.md
 ```
 
+### 判定回归评测（改规则 / 改代码后必跑）
+
+```powershell
+.\menjin.cmd eval --samples <历史送检目录> --md tmp\eval.md    # 边界用例 + 历史 gate_report 回放
+```
+
+- 边界用例在 `evals/cases/*.json`（输入 + 期望判定，改规则必须保持全过）；`--samples` 回放历史送检报告，期望取报告里当时记录的 verdict。
+- 输出 `{cases, samples, overall}` 三组通过率与 `failed[]`；全过退出码 0，有失败退出码 2。CI 跑边界用例。
+
 ### 分项命令
 
 ```powershell
@@ -237,7 +246,7 @@ menjin/
 ├─ config/rules.yaml       # 机器可读规则镜像（阈值 / 平台表 / 词典）
 ├─ projects.yaml           # 项目档案（新增项目只改这里）
 ├─ menjin/                 # 工具包
-│  ├─ cli.py               # 统一入口（12 个子命令）
+│  ├─ cli.py               # 统一入口（13 个子命令）
 │  ├─ paths.py             # 路径解析（环境变量可覆盖）
 │  ├─ rules.py             # 规则加载 / 判定函数 / 文档一致性校验
 │  ├─ profiles.py          # 项目档案
@@ -250,7 +259,9 @@ menjin/
 │  ├─ cover_gate.py        # 封面技术体检
 │  ├─ verdict.py           # G3 合成 / 三门判定 / gate_report 归一
 │  ├─ report.py            # gate_report.md 渲染
+│  ├─ evaluate.py          # 判定回归评测（menjin eval：边界用例 + 历史报告回放）
 │  └─ doctor.py            # 环境自检
+├─ evals/cases/            # 判定边界用例（输入 + 期望判定）与 fixtures
 ├─ scripts/                # py.cmd 启动器 + 4 个兼容薄封装
 ├─ tests/                  # 64 个 unittest 用例
 ├─ out/<YYYYMMDD>_<片名>/  # 历史报告与校准证据（gate_report.md/.json、script_gate*.md、cover/title_gate）
@@ -284,6 +295,7 @@ menjin/
 | 子命令 | 退出码 |
 |---|---|
 | `script` / `title` / `cover` / `report` | `0` PASS 或 WARN ｜ `2` BLOCK ｜ `3` 未测 / INCOMPLETE ｜ `1` 运行错误；加 `--no-fail` 一律 `0` |
+| `eval` | `0` 用例全过 ｜ `2` 有用例失败 ｜ `1` 运行错误 |
 | `run` | 只要流程跑完就 `0`（摘要里看 `gates` 与 `errors`） |
 | `probe` / `prep` / `breakdown` / `dover` | `0` 成功（结果看 JSON）；`1` 运行错误 |
 

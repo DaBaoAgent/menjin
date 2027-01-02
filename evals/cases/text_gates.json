@@ -1,0 +1,48 @@
+[
+  {
+    "id": "script-es-cta-enlace-pass",
+    "kind": "script",
+    "title": "西语口播稿结尾「enlace」算 CTA（v1.2 词表补齐的回归保护）",
+    "input": {"path": "fixtures/es_cta_pass.txt"},
+    "lang": "es",
+    "expect": {"verdict": "PASS"}
+  },
+  {
+    "id": "script-es-no-cta-warn",
+    "kind": "script",
+    "title": "结尾没有 CTA 的西语口播稿 → WARN",
+    "input": {"path": "fixtures/es_no_cta.txt"},
+    "lang": "es",
+    "expect": {"verdict": "WARN"}
+  },
+  {
+    "id": "script-zh-filler-opening-warn",
+    "kind": "script",
+    "title": "「大家好，今天给大家分享」开场 → WARN",
+    "input": {"path": "fixtures/zh_filler_open.txt"},
+    "lang": "zh",
+    "expect": {"verdict": "WARN"}
+  },
+  {
+    "id": "script-zh-redline-block",
+    "kind": "script",
+    "title": "口播稿含极限词/医疗承诺 → BLOCK",
+    "input": {"path": "fixtures/zh_redline.txt"},
+    "lang": "zh",
+    "expect": {"verdict": "BLOCK"}
+  },
+  {
+    "id": "title-xiaohongshu-long-warn",
+    "kind": "title",
+    "title": "小红书标题超过 20 字 → WARN",
+    "input": {"text": "5岁没了妈17岁就嫁导演60岁死在异乡的意大利女演员", "platforms": ["xiaohongshu"]},
+    "expect": {"verdict": "WARN"}
+  },
+  {
+    "id": "title-redline-block",
+    "kind": "title",
+    "title": "标题含极限词「全网第一」→ BLOCK",
+    "input": {"text": "全网第一的AI视频工具", "platforms": ["douyin"]},
+    "expect": {"verdict": "BLOCK"}
+  }
+]

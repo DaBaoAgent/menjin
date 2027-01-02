@@ -1,11 +1,11 @@
-# menjin — 机器可读规则镜像（门禁规则.md v1.2 的镜像，唯一来源仍是 门禁规则.md）
+# menjin — 机器可读规则镜像（门禁规则.md v1.5 的镜像，唯一来源仍是 门禁规则.md）
 #
 # 改阈值/口径的流程：先改 门禁规则.md（版本号 +1、写日期与原因、追加变更记录），
 # 再同步本文件，最后跑 `python -m menjin rules --verify` 与 `python -m unittest`。
 # 脚本里不再写死任何阈值。
 
-version: "1.2"
-effective_date: "2026-12-26"
+version: "1.5"
+effective_date: "2027-01-02"
 doc: "门禁规则.md"
 
 # ---- G1 前 3 秒钩子（§1.2）----
@@ -18,11 +18,20 @@ g1:
     节奏掌控: 0.15
   pass_min: 7.0
   warn_min: 5.0
+  require_all_dims: true    # v1.5：五维必须齐全才出总分；缺任一维 = 未测（不按残差求和）
+  rounding: half_up         # v1.5：总分四舍五入保留 1 位小数（half-up，非银行家舍入）
+  dim_aliases:              # v1.5：旧版报告（v1.0 英文键）归一，重算判定时照样认
+    visual_impact: 视觉冲击力
+    language_hook: 语言钩子
+    emotion: 情绪唤起
+    info_density: 信息密度
+    pacing: 节奏掌控
   hook_types: [痛点型, 好奇型, 冲突型, 价值型, 情感型, 视觉冲击型, 悬念型]
 
 # ---- G2 封面 / 标题 / 素材体检（§2.3–2.4）----
 g2:
   dims: [D1, D2, D3, D4, D5, D6]
+  core_dims: [D1, D2, D3, D4, D5, D6]   # v1.5：核心维度 = D1–D6 全部六维（口径写明，不再含糊）
   core_dim_warn_max: 2
 
 # ---- G3 画质技术（§3.3 / §3.4）----

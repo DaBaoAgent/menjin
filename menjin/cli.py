@@ -14,6 +14,7 @@
   cover      封面技术体检
   run        成片一键送检：probe + prep + dover 并行 → evidence + gate_report 骨架
   report     合成三门判定 + 渲染标准 gate_report.md
+  eval       判定回归评测：边界用例 + 历史送检报告回放，量「判定 vs 人工口径」准确率
 """
 from __future__ import annotations
 
@@ -32,6 +33,7 @@ from . import (
     cover_gate,
     doctor as doctor_mod,
     dover as dover_mod,
+    evaluate as evaluate_mod,
     media,
     paths,
     probe as probe_mod,
@@ -499,6 +501,24 @@ def cmd_report(args) -> int:
     return _exit_for(rep["verdict"], args.no_fail)
 
 
+# --------------------------------------------------------------------------- eval
+
+def cmd_eval(args) -> int:
+    res = evaluate_mod.run_eval(cases_dir=args.cases, samples_dir=args.samples)
+    md_path = Path(args.md).resolve() if args.md else None
+    if md_path:
+        _write_text(md_path, evaluate_mod.render_eval_md(res))
+    if args.out:
+        _write_json(args.out, res)
+    if args.md and not args.json:
+        print(_dump({k: res[k] for k in ("rules_version", "cases", "samples", "overall", "failed")}))
+    elif args.print_md:
+        print(evaluate_mod.render_eval_md(res))
+    else:
+        print(_dump({k: res[k] for k in ("rules_version", "cases", "samples", "overall", "failed")}))
+    return 0 if res["overall"]["failed"] == 0 else 2
+
+
 # --------------------------------------------------------------------------- argparse
 
 def build_parser() -> argparse.ArgumentParser:
@@ -616,6 +636,15 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--print-md", action="store_true", help="把 markdown 打到 stdout")
     p.add_argument("--no-fail", action="store_true")
     p.set_defaults(func=cmd_report)
+
+    p = sub.add_parser("eval", help="判定回归评测：边界用例 + 历史送检报告回放")
+    p.add_argument("--cases", default=str(paths.ROOT / "evals" / "cases"), help="边界用例目录（*.json）")
+    p.add_argument("--samples", default=None, help="历史送检产物目录（子目录含 gate_report.json）")
+    p.add_argument("--out", default=None, help="写完整结果 JSON 到此路径")
+    p.add_argument("--md", default=None, help="写逐条对照 markdown 到此路径")
+    p.add_argument("--print-md", action="store_true")
+    p.add_argument("--json", action="store_true", help="（配合 --md）stdout 只打摘要 JSON")
+    p.set_defaults(func=cmd_eval)
 
     return ap
 

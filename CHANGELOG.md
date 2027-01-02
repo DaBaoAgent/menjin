@@ -2,6 +2,26 @@
 
 本项目遵循 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/) 风格；规则阈值变更以 `门禁规则.md` 版本号为准。
 
+## [2.1.0] — 2027-01-02（规则 v1.5）
+
+### Added
+
+- **判定回归评测 `menjin eval`**：`evals/cases/*.json` 边界用例（输入 + 期望判定）+ `--samples <目录>` 回放历史送检 `gate_report.json`（期望取当时记录的 verdict），输出 `{cases, samples, overall}` 通过率与 `failed[]`；边界用例进 CI。现在 20 条边界用例 + 16 条历史送检报告全过（优化前 12/20 + 16/16）。
+- `config/rules.yaml` 新增 `g1.require_all_dims` / `g1.rounding` / `g1.dim_aliases` / `g2.core_dims`，`rules --verify` 双向校验这些开关与 `门禁规则.md` §0.1 条款一致。
+
+### Fixed
+
+- **G1 缺维度被按残差求和**：以前只填 3 维就出总分（如 3 个 9 分算成 6.3 判 WARN），现在缺任一维 = 未测、不出总分，总判定落 INCOMPLETE。
+- **旧版报告判定不重算**：v1.0 报告的英文维度键（`visual_impact / language_hook / emotion / info_density / pacing`）与只有 `score` 没分维的写法，以前被静默跳过、保留旧判定；现在按别名归一后照常重算（真实样本 001_Tina_Aumont 命中）。
+- **G2 计数/维度写法兼容**：只有 `p0_count/p1_count` 的报告不再跳过；旧版 `scores`（`D1_封面` 这种带后缀的键）参与「核心维度 ≤ 2 → WARN」判定。
+- **§3.4 硬指标缺测沿用旧 PASS**：硬指标任一缺测时 G3 = 未测（以前保留报告里写死的 PASS）。
+- **G1 总分舍入**：改用四舍五入（half-up），4.85 现在记 4.9 而不是 4.8。
+
+### Changed
+
+- `verdict_note` 每条门的判定都带依据：`G1 WARN（6.4/10，PASS ≥ 7.0，WARN ≥ 5.0）｜G2 WARN（P0=0，P1=4）｜G3 BLOCK（fused 0.4487，PASS ≥ 0.70，WARN ≥ 0.55） → 总判定 BLOCK`。
+- 门禁规则.md 升 v1.5，新增 §0.1「判定合成口径」，阈值不变。
+
 ## [2.0.0] — 2026-12-26
 
 ### Added

@@ -6,6 +6,7 @@
 from __future__ import annotations
 
 import re
+from decimal import Decimal, ROUND_HALF_UP
 from pathlib import Path
 from typing import Any
 
@@ -15,6 +16,40 @@ from . import paths
 
 VERDICTS = ("PASS", "WARN", "BLOCK")
 _EMOJI_RE = re.compile(r"[^\w\u4e00-\u9fff]+")
+_DIM_PREFIX_RE = re.compile(r"^\s*(D\d+)", re.I)
+
+
+def round_half_up(value: float, digits: int = 1) -> float:
+    """四舍五入（half-up）：AGENTS 口径「保留 1 位小数」用，避免 round() 的银行家舍入与二进制误差。"""
+    quant = Decimal(1).scaleb(-digits)
+    return float(Decimal(str(round(float(value), 6))).quantize(quant, rounding=ROUND_HALF_UP))
+
+
+def _dim_aliases(rules: dict) -> dict:
+    """G1 维度别名（旧版英文键 → 规范中文键），来自 rules.yaml g1.dim_aliases。"""
+    raw = ((rules.get("g1") or {}).get("dim_aliases") or {})
+    return {str(k).strip().lower(): str(v) for k, v in raw.items()}
+
+
+def canonical_g1_key(rules: dict, key: str) -> str | None:
+    """把任意写法（中文规范名 / 英文别名 / 大小写变体）归一成 weights 里的维度名；认不出返回 None。"""
+    weights = (rules.get("g1") or {}).get("weights") or {}
+    if key in weights:
+        return key
+    alias = _dim_aliases(rules).get(str(key).strip().lower())
+    if alias in weights:
+        return alias
+    return None
+
+
+def canonical_g2_key(rules: dict, key: str) -> str | None:
+    """把 D1 / D1_封面 / d3 之类归一成 D1–D6；认不出返回 None。"""
+    m = _DIM_PREFIX_RE.match(str(key))
+    if not m:
+        return None
+    name = m.group(1).upper()
+    dims = (rules.get("g2") or {}).get("dims") or []
+    return name if name in dims else None
 
 
 def load_rules(path: str | Path | None = None) -> dict:
@@ -51,31 +86,53 @@ def normalize_verdict(value: Any) -> str:
 
 # --------------------------------------------------------------------------- G1
 
-def g1_total(rules: dict, dims: dict) -> tuple[float, dict]:
-    """按权重算钩子总分（保留 1 位小数），返回 (total, 每维 {weight, score, weighted})。"""
+def g1_scores(rules: dict, dims: dict) -> dict:
+    """把报告里的 dims（中/英文键、数值或 {score}）解析成 {规范维度名: 分数}，认不出的键丢掉。"""
+    scores: dict[str, float] = {}
+    for raw_key, item in (dims or {}).items():
+        key = canonical_g1_key(rules, str(raw_key))
+        if key is None:
+            continue
+        score = item.get("score") if isinstance(item, dict) else item
+        if isinstance(score, bool) or not isinstance(score, (int, float)):
+            continue
+        scores[key] = float(score)
+    return scores
+
+
+def g1_missing_dims(rules: dict, dims: dict) -> list[str]:
+    """返回还缺的维度名（按 weights 顺序）。"""
+    scores = g1_scores(rules, dims)
+    return [name for name in rules["g1"]["weights"] if name not in scores]
+
+
+def g1_total(rules: dict, dims: dict) -> tuple[float | None, dict]:
+    """按权重算钩子总分（四舍五入保留 1 位小数），返回 (total, 每维 {weight, score, weighted})。
+
+    维度必须齐全（`g1.require_all_dims`）：缺任一维不出总分（total=None），
+    避免拿残缺维度按残差求和把「未测」误判成 BLOCK。旧报告的英文维度名按 `g1.dim_aliases` 归一。
+    """
     weights = rules["g1"]["weights"]
+    scores = g1_scores(rules, dims)
     detail: dict[str, dict] = {}
     raw = 0.0
     for name, w in weights.items():
-        item = dims.get(name)
-        score = None
-        if isinstance(item, dict):
-            score = item.get("score")
-        elif isinstance(item, (int, float)):
-            score = float(item)
+        score = scores.get(name)
         if score is None:
             continue
-        score = float(score)
         weighted = score * float(w)
-        detail[name] = {"weight": float(w), "score": score, "weighted": round(weighted, 3)}
+        detail[name] = {"weight": float(w), "score": score, "weighted": round_half_up(weighted, 3)}
         raw += weighted
-    return round(raw, 1), detail
+    require_all = bool((rules.get("g1") or {}).get("require_all_dims", True))
+    if require_all and len(detail) < len(weights):
+        return None, detail
+    return round_half_up(raw, 1), detail
 
 
 def g1_verdict(rules: dict, total: float | None) -> str:
     if total is None:
         return "未测"
-    total = round(float(total), 1)
+    total = round_half_up(total, 1)
     if total >= float(rules["g1"]["pass_min"]):
         return "PASS"
     if total >= float(rules["g1"]["warn_min"]):
@@ -103,12 +160,16 @@ def g2_verdict(rules: dict, p0: Any = 0, p1: Any = 0, dims: dict | None = None) 
         return "WARN"
     if dims:
         limit = float(rules["g2"].get("core_dim_warn_max", 2))
+        core_dims = [str(d).upper() for d in ((rules.get("g2") or {}).get("core_dims") or [])]
         scores = []
-        for v in dims.values():
-            if isinstance(v, dict):
-                v = v.get("score")
-            if isinstance(v, (int, float)):
-                scores.append(float(v))
+        for k, v in dims.items():
+            key = canonical_g2_key(rules, k) or str(k).upper()
+            if core_dims and key not in core_dims:
+                continue
+            score = v.get("score") if isinstance(v, dict) else v
+            if isinstance(score, bool) or not isinstance(score, (int, float)):
+                continue
+            scores.append(float(score))
         if scores and min(scores) <= limit:
             return "WARN"
     return "PASS"
@@ -280,6 +341,25 @@ def verify_doc(rules: dict | None = None, doc_path: str | Path | None = None) ->
     for label, token in tokens:
         if _norm(token) not in doc:
             problems.append(f"{label}：文档中找不到「{token}」")
+    # v1.5 判定合成口径：yaml 开关 ↔ 文档条款 双向对齐
+    if g1.get("require_all_dims", True):
+        tokens_v5 = [("G1 缺维口径", "缺任一维 = 未测（不出总分，不按残差求和）")]
+    else:
+        tokens_v5 = []
+    if str(g1.get("rounding", "")).lower() == "half_up":
+        tokens_v5.append(("G1 舍入口径", "四舍五入（half-up）保留 1 位小数"))
+    aliases = _dim_aliases(rules)
+    if aliases:
+        tokens_v5.append(("G1 旧版别名", " / ".join(aliases.keys())))
+    if g2.get("core_dims"):
+        tokens_v5.append(("G2 核心维度", "核心维度 = D1–D6"))
+    if (rules["g3"].get("motion_graphics") or {}):
+        tokens_v5.append(("§3.4 缺测口径", "硬指标任一缺测 = G3 未测"))
+    for label, token in tokens_v5:
+        if _norm(token) not in doc:
+            problems.append(f"{label}：文档中找不到「{token}」")
+    if len(set(g2.get("core_dims") or [])) != len(g2.get("dims") or []):
+        problems.append("G2 core_dims 应覆盖 dims 的 D1–D6 六维")
     if abs(sum(float(w) for w in g1["weights"].values()) - 1.0) > 1e-6:
         problems.append("G1 五维权重之和 ≠ 1.0")
     if len(g1["weights"]) != 5:
