@@ -226,9 +226,13 @@ def cmd_dover(args) -> int:
 # --------------------------------------------------------------------------- script / title / cover
 
 def cmd_script(args) -> int:
+    if args.wps is not None and args.wps <= 0:
+        print(f"error: --wps 必须为正数：{args.wps}", file=sys.stderr)
+        return 1
     rules = rules_mod.load_rules()
     _, profile = profiles.resolve_project(args.project) if args.project else (None, {})
-    res = script_gate.gate_script(args.path, rules=rules, profile=profile, lang=args.lang, field=args.field)
+    res = script_gate.gate_script(args.path, rules=rules, profile=profile, lang=args.lang, field=args.field,
+                                  wps=args.wps)
     md = script_gate.render_script_md(res)
     if args.out_dir:
         od = Path(args.out_dir).resolve()
@@ -579,6 +583,8 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--project", "-p", default=None)
     p.add_argument("--lang", default=None, help="en/zh/es；默认自动识别")
     p.add_argument("--field", default=None, help="JSON 稿取哪个字段（默认按项目语言）")
+    p.add_argument("--wps", "--words-per-sec", dest="wps", type=float, default=None,
+                   help="覆盖估算语速（字/秒或词/秒）；优先级：--wps > 项目档案 > 语言默认")
     p.add_argument("--out-dir", default=None, help="写 script_gate.json + script_gate.md 到此目录")
     p.add_argument("--md", default=None)
     p.add_argument("--no-fail", action="store_true", help="BLOCK 也返回退出码 0")

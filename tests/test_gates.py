@@ -1,11 +1,13 @@
 # -*- coding: utf-8 -*-
 """口播稿 / 标题 / 封面 / 项目档案 门禁测试。"""
+import contextlib
+import io
 import json
 import tempfile
 import unittest
 from pathlib import Path
 
-from menjin import cover_gate, profiles, script_gate
+from menjin import cli, cover_gate, profiles, script_gate
 from menjin import rules as R
 
 EP55_LINES = [
@@ -89,6 +91,58 @@ class ScriptGateTests(unittest.TestCase):
         res = script_gate.gate_script(p, rules=self.rules, profile=self.luhong)
         md = script_gate.render_script_md(res)
         self.assertTrue(md.startswith("# "))
+
+    def test_wps_priority_override(self):
+        p = self._write_tmp("第一句中文口播稿子。\n第二句中文口播稿子。", ".txt")
+        # 语言默认：zh 4.0
+        res = script_gate.gate_script(p, rules=self.rules, lang="zh")
+        self.assertEqual(res["stats"]["words_per_sec"], 4.0)
+        self.assertEqual(res["stats"]["words_per_sec_source"], "default")
+        self.assertEqual(res["stats"]["est_duration_sec"], round(res["stats"]["total_units"] / 4.0, 2))
+        # 项目档案 > 语言默认
+        res = script_gate.gate_script(p, rules=self.rules, lang="zh", profile={"script": {"words_per_sec": 4.2}})
+        self.assertEqual(res["stats"]["words_per_sec"], 4.2)
+        self.assertEqual(res["stats"]["words_per_sec_source"], "project")
+        # 命令行 > 项目档案
+        res = script_gate.gate_script(p, rules=self.rules, lang="zh",
+                                      profile={"script": {"words_per_sec": 4.2}}, wps=2.0)
+        self.assertEqual(res["stats"]["words_per_sec"], 2.0)
+        self.assertEqual(res["stats"]["words_per_sec_source"], "cli")
+        self.assertEqual(res["stats"]["est_duration_sec"], round(res["stats"]["total_units"] / 2.0, 2))
+
+    def test_wps_invalid_raises(self):
+        p = self._write_tmp("第一句中文口播稿子。", ".txt")
+        with self.assertRaises(ValueError):
+            script_gate.gate_script(p, rules=self.rules, lang="zh", wps=0)
+
+    def test_cli_wps_overrides_project(self):
+        p = self._write_tmp("第一句中文口播稿子，关注我吧？\n第二句中文口播稿子。", ".txt")
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf):
+            code = cli.main(["script", p, "--project", "dabb", "--wps", "4.2", "--no-fail"])
+        self.assertEqual(code, 0)
+        res = json.loads(buf.getvalue())
+        self.assertEqual(res["project"], "dabb")
+        self.assertEqual(res["stats"]["words_per_sec"], 4.2)
+        self.assertEqual(res["stats"]["words_per_sec_source"], "cli")
+        # 不传 --wps 时用 dabb 档案的 4.2
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf):
+            cli.main(["script", p, "--project", "dabb", "--no-fail"])
+        res = json.loads(buf.getvalue())
+        self.assertEqual(res["stats"]["words_per_sec"], 4.2)
+        self.assertEqual(res["stats"]["words_per_sec_source"], "project")
+        # --words-per-sec 别名
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf):
+            cli.main(["script", p, "--project", "dabb", "--words-per-sec", "3.5", "--no-fail"])
+        res = json.loads(buf.getvalue())
+        self.assertEqual(res["stats"]["words_per_sec"], 3.5)
+        self.assertEqual(res["stats"]["words_per_sec_source"], "cli")
+        # 非正数报错（退出码 1）
+        err = io.StringIO()
+        with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(err):
+            self.assertEqual(cli.main(["script", p, "--wps", "0"]), 1)
 
 
 class TitleGateTests(unittest.TestCase):
@@ -217,7 +271,11 @@ class ProfilesTests(unittest.TestCase):
 
     def test_all_projects_listed(self):
         ids = {p["id"] for p in profiles.list_projects()}
-        self.assertTrue({"generic", "autoxu", "luhong", "jiuyi", "code-promo", "donghua"} <= ids)
+        self.assertTrue({"generic", "autoxu", "luhong", "jiuyi", "code-promo", "donghua", "dabb"} <= ids)
+
+    def test_dabb_wps(self):
+        _, dabb = profiles.resolve_project("dabb")
+        self.assertEqual(dabb["script"]["words_per_sec"], 4.2)
 
 
 if __name__ == "__main__":

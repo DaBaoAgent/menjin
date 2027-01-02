@@ -7,6 +7,7 @@
 #   naming       报告目录命名模板：{date}=YYYYMMDD，{slug}=片名/集名
 #   spec         可选，收严 G3 规格检查（width/height/fps）；不写则按平台默认
 #   script       口播稿门禁（menjin script）的本项目硬口径，单位：词（英文/西语）或字（中文）
+#                其中 words_per_sec 是估算语速，优先级：命令行 --wps > 本项目 script.words_per_sec > 语言默认（zh 4.0 / 其他 2.5）
 #
 # 新增项目：复制一段改 id / aliases / category / platforms 即可，无需改任何代码。
 
@@ -95,4 +96,4 @@ projects:
       height: 1920
       fps: 30
     script:
-      words_per_sec: 5.6
+      words_per_sec: 4.2     # 实测 4.1–4.4 字/秒（2027-01-02 宝哥批复可灵活变动）；单稿可用 `menjin script --wps` 临时覆盖
