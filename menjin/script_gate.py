@@ -77,7 +77,18 @@ def unit_label(lang: str) -> str:
     return "字" if is_cjk_lang(lang) else "词"
 
 
-def default_wps(lang: str, script_cfg: dict | None = None) -> float:
+def wps_source(lang: str, script_cfg: dict | None = None, wps: float | None = None) -> str:
+    if wps is not None:
+        return "cli"
+    if script_cfg and script_cfg.get("words_per_sec"):
+        return "project"
+    return "default"
+
+
+def default_wps(lang: str, script_cfg: dict | None = None, wps: float | None = None) -> float:
+    """语速优先级：显式传入（命令行 --wps）> 项目档案 script.words_per_sec > 语言默认（zh 4.0 / 其他 2.5）。"""
+    if wps is not None:
+        return float(wps)
     if script_cfg and script_cfg.get("words_per_sec"):
         return float(script_cfg["words_per_sec"])
     return 4.0 if is_cjk_lang(lang) else 2.5
@@ -199,10 +210,14 @@ def gate_script(
     profile: dict | None = None,
     lang: str | None = None,
     field: str | None = None,
+    wps: float | None = None,
 ) -> dict:
     rules = rules or rules_mod.load_rules()
     profile = profile or {}
     script_cfg = profile.get("script") or {}
+    wps_arg = wps
+    if wps_arg is not None and float(wps_arg) <= 0:
+        raise ValueError(f"words_per_sec 必须为正数：{wps_arg}")
     lang_given = lang if lang not in (None, "", "auto") else None
     plang = profile.get("language") if profile.get("language") in ("en", "zh", "es") else None
     lines, meta = load_script_lines(path, field=field, lang=lang_given or plang)
@@ -220,7 +235,7 @@ def gate_script(
                 "issues": [{"id": "nonempty", "severity": "BLOCK", "message": "口播稿为空或无法解析"}],
                 "stats": {"sentences": 0}, "lines": [], "lexicon_hits": [], "hook_signals": {}}
 
-    wps = default_wps(lang, script_cfg)
+    wps = default_wps(lang, script_cfg, wps_arg)
     unit = unit_label(lang)
     per_line = []
     for i, text in enumerate(lines, 1):
@@ -324,6 +339,7 @@ def gate_script(
             "last_sentence_units": last_u,
             "max_sentence_units": max_u,
             "words_per_sec": wps,
+            "words_per_sec_source": wps_source(lang, script_cfg, wps_arg),
         },
         "checks": checks,
         "issues": issues,
@@ -427,13 +443,18 @@ _BADGE = {
 }
 
 
+_WPS_SOURCE = {"cli": "命令行", "project": "项目档案", "default": "语言默认"}
+
+
 def render_script_md(r: dict) -> str:
     lines = [f"# {_BADGE.get(r['verdict'], r['verdict'])} — 口播稿门禁（{r.get('project') or '未指定项目'}）", ""]
     st = r.get("stats") or {}
     lines.append(f"- 输入：`{r.get('input')}`（{r.get('source_format', '')}，语言 {r.get('language', '')}）")
+    src = _WPS_SOURCE.get(st.get("words_per_sec_source") or "", "")
+    src_txt = f"，{src}" if src else ""
     lines.append(
         f"- 句数 {st.get('sentences')} ｜ 总 {st.get('total_units')} {st.get('unit', '')} ｜ "
-        f"估算时长 {st.get('est_duration_sec')} s（{st.get('words_per_sec')} {st.get('unit', '')}/s）｜ "
+        f"估算时长 {st.get('est_duration_sec')} s（{st.get('words_per_sec')} {st.get('unit', '')}/s{src_txt}）｜ "
         f"首句 {st.get('first_sentence_units')} ｜ 末句 {st.get('last_sentence_units')} ｜ 最长句 {st.get('max_sentence_units')}"
     )
     hs = r.get("hook_signals") or {}

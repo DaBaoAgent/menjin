@@ -19,7 +19,7 @@
 - **一条命令跑完能自动跑的全部**：`menjin run` 并行跑技术体检 + 抽帧转写 + DOVER 打分，产出 `gate_report.json` 骨架与 `gate_report.md`；宿主模型只需补 G1/G2 打分。
 - **快且省**：一次 ffmpeg 解码同时出解码错误 / 黑帧 / 冻帧 / 响度；DOVER 结果按素材指纹缓存；抽帧、转写互不等待；同一素材复跑秒回。
 - **不同项目不同口径**：竖屏真人实拍（`dover`）与排版动效（`motion_graphics`，规则 §3.4）用不同 G3 判法；语言、目标平台、命名、口播稿字数全部按项目档案自动套用。
-- **轻量可测试**：核心逻辑 64 个单元测试，`pip install pyyaml numpy pillow` 即可在 CI 跑全量测试，不需要 GPU、torch 或 ffmpeg。
+- **轻量可测试**：核心逻辑 85 个单元测试，`pip install pyyaml numpy pillow` 即可在 CI 跑全量测试，不需要 GPU、torch 或 ffmpeg。
 
 ## 三道门禁
 
@@ -164,6 +164,8 @@ stdout 一行 JSON 摘要（实测 `jiuyi es-02-v2`，44.3 s 竖屏成片）：
 # 口播稿：红线词 / 估算时长 / 首末句 / 句数 / 废话开场 / CTA / 钩子信号
 .\menjin.cmd script D:\@kaifa\luhong\video-01-persona\work\ip\ep55_test_ride\script_lines.json --project luhong
 .\menjin.cmd script script.txt --project autoxu --lang zh --out-dir out\20261226_xxx
+# 按稿件临时改语速（不改项目档案、不改代码）：--wps 等价 --words-per-sec
+.\menjin.cmd script script.txt --project dabb --wps 4.4
 
 # 标题：红线词 / 平台字数 / 核心词位置 / hashtag 数量 / 标题公式信号
 .\menjin.cmd title "这款轮椅我骑了 300 天，才发现一个秘密 #轮椅 #测评 #真实体验" --platforms tiktok --keyword 轮椅
@@ -204,9 +206,18 @@ stdout 一行 JSON 摘要（实测 `jiuyi es-02-v2`，44.3 s 竖屏成片）：
 | `jiuyi` | 就医项目 | 就医 | `motion_graphics` | es | tiktok / youtube | `{date}_{slug}`，1080×1920@30 |
 | `code-promo` | 代码宣传片 | code_promo、codepromo、代码宣传片 | `motion_graphics` | zh | douyin / xiaohongshu | `{date}_{slug}` |
 | `donghua` | donghua 动画 | 动画 | `dover` | zh | douyin / tiktok | `{date}_{slug}` |
-| `dabb` | DabaoAi XHP（AI 口播视频） | dabb、DabaoAi、xhp、XHP | `motion_graphics` | zh | douyin | `{date}_{slug}`，1080×1920@30；口播 5.6 字/秒 |
+| `dabb` | DabaoAi XHP（AI 口播视频） | dabb、DabaoAi、xhp、XHP | `motion_graphics` | zh | douyin | `{date}_{slug}`，1080×1920@30；口播 4.2 字/秒 |
 
-> 平台键名见 `config/rules.yaml` 的 `platforms`（`douyin` / `xiaohongshu` / `youtube` / `tiktok` / `x`）。新项目直接追加一段即可，不必改代码：
+> 平台键名见 `config/rules.yaml` 的 `platforms`（`douyin` / `xiaohongshu` / `youtube` / `tiktok` / `x`）。
+>
+> **语速 `words_per_sec` 的优先级**（`menjin script` 估算时长的除数，中文单位「字/秒」，英文/西语「词/秒」）：
+> 1. 命令行 `--wps` / `--words-per-sec`（只影响这一稿，不改文件）；
+> 2. 项目档案 `projects.yaml` 里该项目的 `script.words_per_sec`（如 `dabb` 4.2、`autoxu` 4.0、`luhong` 2.4）；
+> 3. 语言默认：`zh` 4.0，其他 2.5。
+>
+> 实测评测语速可以浮动，所以数值不写死在代码里；需要用哪个值就改 `projects.yaml`（按项目）或在命令上加 `--wps`（按稿件）。输出 JSON 的 `stats.words_per_sec_source` 会标明这次取的是 `cli` / `project` / `default`。
+
+新项目直接追加一段即可，不必改代码：
 
 ```yaml
   xiangge:
@@ -234,7 +245,7 @@ stdout 一行 JSON 摘要（实测 `jiuyi es-02-v2`，44.3 s 竖屏成片）：
 | `prep` 44.3 s 成片 + faster-whisper large-v3-turbo CPU 转写 | 59.8 s（ASR 占绝大部分） |
 | `dover` 完整模型 10 s 演示片 | 首次 15.1 s（含模型加载）；同素材再跑命中缓存 **0 s** |
 | `menjin run` 44.3 s 成片（probe + prep + dover 并行，含转写与拆解） | **60.9 s**（串行约 118 s；瓶颈是 ASR 与 DOVER 抢 CPU） |
-| 64 个单元测试 | 1.1 s |
+| 85 个单元测试 | 1.1 s |
 
 缓存位置：`tmp/.cache/dover/<视频sha前24>-<模型>-<opt前8>-s<seed>.json`；`prep` 用「视频大小 + mtime + 字幕 + 语言 + ASR 开关」指纹命中 `manifest.json`。强制重算：`prep --force`、`dover --no-cache`、`run --force-prep` / `--no-cache`。
 
@@ -263,7 +274,7 @@ menjin/
 │  └─ doctor.py            # 环境自检
 ├─ evals/cases/            # 判定边界用例（输入 + 期望判定）与 fixtures
 ├─ scripts/                # py.cmd 启动器 + 4 个兼容薄封装
-├─ tests/                  # 64 个 unittest 用例
+├─ tests/                  # 85 个 unittest 用例
 ├─ out/<YYYYMMDD>_<片名>/  # 历史报告与校准证据（gate_report.md/.json、script_gate*.md、cover/title_gate）
 ├─ tmp/<片名>/             # 中间产物（不看片不入库）：front3s/、frames/、sheets/、manifest.json、transcript.json、probe.json、dover.json、breakdown.json、hook_segments.json
 ├─ tmp/.cache/             # DOVER 结果缓存
@@ -317,7 +328,7 @@ stdout 一律一行 JSON（`ensure_ascii=False`），stderr 留给日志。
 ## 开发与测试
 
 ```powershell
-.\scripts\py.cmd -m unittest discover -s tests -v     # 64 个用例
+.\scripts\py.cmd -m unittest discover -s tests -v     # 85 个用例
 .\scripts\py.cmd -m menjin rules --verify             # 规则镜像一致性
 .\scripts\py.cmd -m menjin doctor --json              # 环境自检
 ```

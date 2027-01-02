@@ -2,6 +2,18 @@
 
 本项目遵循 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/) 风格；规则阈值变更以 `门禁规则.md` 版本号为准。
 
+## [2.2.0] — 2027-01-02（规则 v1.5，阈值口径未变）
+
+### Added
+
+- **`menjin script --wps` / `--words-per-sec`**：按稿件临时覆盖口播稿估算语速（单位同 `words_per_sec`，中文 字/秒、英文/西语 词/秒），不改 `projects.yaml`、不改代码；非正数报错退出码 1。旧调用方式不变。
+- 优先级统一为 **命令行 `--wps` > 项目档案 `projects.yaml` 的 `script.words_per_sec` > 语言默认（`zh` 4.0 / 其他 2.5）**；`script_gate` 输出 `stats.words_per_sec_source`（`cli` / `project` / `default`），`script_gate.md` 标注取值来源。
+
+### Changed
+
+- `projects.yaml` 的 `dabb` 档案 `script.words_per_sec` 由 5.6 改为 **4.2**（实测 4.1–4.4 字/秒，2027-01-02 宝哥批复可灵活变动）。
+- README 补「语速 `words_per_sec` 的优先级」说明与 `--wps` 用法；版本号 2.2.0。
+
 ## [2.1.0] — 2027-01-02（规则 v1.5）
 
 ### Added
